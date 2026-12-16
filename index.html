@@ -406,6 +406,7 @@ body.view-danger header{display:none!important}
       <div>
         <h2>蕙質樓樓層</h2>
         <div class="aseg" id="kseg"><button data-m="ext" aria-pressed="true">外觀</button><button data-m="1" aria-pressed="false">1F 3D</button><button data-ov="floorplans/kui-1f.html" aria-haspopup="dialog" aria-controls="ovLayer">1F 平面圖</button></div>
+        <div class="aseg" style="margin-top:6px"><button id="kuElevReset">重設電梯位置</button></div>
         </div>
       <div class="info" id="info">
         <p>選樓層看教室配置，點任一間教室可看名稱與面積。</p>
@@ -1340,7 +1341,7 @@ Object.entries(ADMIN_PLAN).forEach(([fk,D])=>{
 
 // ---------- 蕙質樓 1F 3D 模型（依平面圖比例；像素座標取自 floorplans/kui-1f.png，1085×1501）----------
 const KU_S=2.45/970, KU_X0=10.825, KU_Z0=3.75, KU_PX=550, KU_PY=540, KU_H=0.88, KU_WH=0.2, KU_WT=0.022;
-const kuPw=(px,py)=>P(KU_X0+(px-KU_PX)*KU_S, KU_Z0+(py-KU_PY)*KU_S);
+const kuPw=(px,py)=>P(KU_X0-(px-KU_PX)*KU_S, KU_Z0-(py-KU_PY)*KU_S); // 平面圖旋轉 180°（入口朝北）
 const kuRect=r=>{const[a,b]=kuPw(r[0],r[1]),[c,d]=kuPw(r[2],r[3]);return{x0:Math.min(a,c),x1:Math.max(a,c),z0:Math.min(b,d),z1:Math.max(b,d)};};
 const KU_RT={off:0xb9a7e0,util:0xd9d4c8,wc:0x5fb3e6,st:0xf0c58a,el:0x9fd3c7,hall:0xece8df};
 const KU_PLAN={foot:[[65,30,1035,1047],[150,1047,950,1200],[376,1200,658,1310]],rooms:[
@@ -1350,7 +1351,7 @@ const KU_PLAN={foot:[[65,30,1035,1047],[150,1047,950,1200],[376,1200,658,1310]],
   [400,288,700,1047,"hall","（未標示）"],[400,1047,700,1200,"hall","（未標示）"],
   [495,288,608,540,"st","樓梯"],[235,1047,400,1200,"st","樓梯"],[700,1047,865,1200,"st","樓梯"],
   [150,1047,235,1200,"st","樓梯"],[865,1047,950,1200,"st","樓梯"],
-  [320,1200,376,1282,"el","電梯"],[730,1200,853,1272,"util","滑台"]]};
+  [730,1200,853,1272,"util","滑台"]]};
 const kuGroup=new THREE.Group(); scene.add(kuGroup);
 const kuShell=new THREE.Group(), kuInner=new THREE.Group(); kuGroup.add(kuShell); kuGroup.add(kuInner);
 KU_PLAN.foot.forEach(r=>{const w=kuRect(r),cx=(w.x0+w.x1)/2,cz=(w.z0+w.z1)/2,W=w.x1-w.x0,Dd=w.z1-w.z0;
@@ -1361,13 +1362,32 @@ KU_PLAN.rooms.forEach(r=>{const w=kuRect(r),cx=(w.x0+w.x1)/2,cz=(w.z0+w.z1)/2,W=
   const col=KU_RT[t]||0xd9d4c8;
   const fl=new THREE.Mesh(new THREE.BoxGeometry(Math.max(0.03,W-0.01),0.016,Math.max(0.03,Dd-0.01)),felt(col));
   fl.position.set(cx,0.058,cz);fl.userData={kind:'kuroom',base:col};kuInner.add(fl);
-  [[w.x0,w.z0,w.x1,w.z0],[w.x0,w.z1,w.x1,w.z1],[w.x0,w.z0,w.x0,w.z1],[w.x1,w.z0,w.x1,w.z1]].forEach(([a,b,c,d])=>{
-    const horiz=(b===d),L=horiz?Math.abs(c-a):Math.abs(d-b);
-    const wm=new THREE.Mesh(new THREE.BoxGeometry(horiz?L:KU_WT,KU_WH,horiz?KU_WT:L),shellMat);
-    wm.position.set((a+c)/2,0.05+KU_WH/2,(b+d)/2);kuInner.add(wm);});
   if(!r[5].startsWith('（未標示')&&t!=='st'&&t!=='hall'){const L=addLabel(r[5],'room',new THREE.Vector3(),'kuiroom1');L.obj=fl;L.dy=0.32;}
 });
 show.kuiroom1=false;
+// 電梯：可在 1F 3D 中直接拖曳，位置存在這台裝置的瀏覽器（localStorage），按「重設電梯位置」回到預設
+const KU_ELEV_KEY='campus3d-kui-elev';
+const KU_ELEV_DEF=kuPw(348,1241);
+const kuElev=new THREE.Mesh(new THREE.BoxGeometry(0.14,0.3,0.21),felt(0x9fd3c7));
+kuElev.userData={kuElev:true};
+const kuElevSet=(x,z)=>kuElev.position.set(x,0.15,z);
+const kuElevLoad=()=>{try{const v=JSON.parse(localStorage.getItem(KU_ELEV_KEY)||'null');if(Array.isArray(v)&&v.length===2&&v.every(Number.isFinite))return v;}catch(e){}return KU_ELEV_DEF;};
+kuElevSet(...kuElevLoad());
+kuInner.add(kuElev);
+{const L=addLabel('電梯','room',new THREE.Vector3(),'kuiroom1');L.obj=kuElev;L.dy=0.32;}
+const kuRay=new THREE.Raycaster(), kuNdc=new THREE.Vector2(), kuGround=new THREE.Plane(new THREE.Vector3(0,1,0),-0.15);
+let kuDrag=false;
+const kuSetRay=e=>{const r=canvas.getBoundingClientRect();kuNdc.set(((e.clientX-r.left)/r.width)*2-1,-((e.clientY-r.top)/r.height)*2+1);kuRay.setFromCamera(kuNdc,camera);return kuRay;};
+canvas.addEventListener('pointerdown',e=>{if(!kuInner.visible)return;if(!kuSetRay(e).intersectObject(kuElev,false).length)return;
+  kuDrag=true;controls.enabled=false;e.stopImmediatePropagation();e.preventDefault();try{canvas.setPointerCapture(e.pointerId);}catch(_){}},true);
+canvas.addEventListener('pointermove',e=>{if(!kuDrag)return;const p=new THREE.Vector3();
+  if(kuSetRay(e).ray.intersectPlane(kuGround,p))kuElevSet(p.x,p.z);e.stopImmediatePropagation();},true);
+const kuDragEnd=e=>{if(!kuDrag)return;kuDrag=false;controls.enabled=true;e.stopImmediatePropagation();
+  try{localStorage.setItem(KU_ELEV_KEY,JSON.stringify([kuElev.position.x,kuElev.position.z]));}catch(_){}};
+canvas.addEventListener('pointerup',kuDragEnd,true);
+canvas.addEventListener('pointercancel',kuDragEnd,true);
+const kuElevReset=document.getElementById('kuElevReset');
+if(kuElevReset)kuElevReset.onclick=()=>{kuElevSet(...KU_ELEV_DEF);try{localStorage.removeItem(KU_ELEV_KEY);}catch(_){}};
 function kuSetMode(m){
   kuShell.visible=(m==='ext'); kuInner.visible=(m!=='ext'); show.kuiroom1=(m==='1');
   scene.traverse(o=>{if(o.userData&&o.userData.kind==='b'&&o.userData.id==='kui'&&!o.userData.ku)o.visible=false;});
