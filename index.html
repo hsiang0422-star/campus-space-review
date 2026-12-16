@@ -405,7 +405,7 @@ body.view-danger header{display:none!important}
         </div>
       <div>
         <h2>蕙質樓樓層</h2>
-        <div class="aseg" id="kseg"><button data-m="ext" aria-pressed="true">外觀</button><button data-m="1" aria-pressed="false">1F 3D</button><button data-m="2" aria-pressed="false">2F 3D</button><button data-m="3" aria-pressed="false">3F 3D</button></div>
+        <div class="aseg" id="kseg"><button data-m="ext" aria-pressed="true">外觀</button><button data-m="1" aria-pressed="false">1F 3D</button><button data-m="2" aria-pressed="false">2F 3D</button><button data-m="3" aria-pressed="false">3F 3D</button><button data-m="exp" aria-pressed="false">分層展開</button></div>
         <div class="aseg" style="margin-top:6px"><button id="kuElevReset">重設電梯與樓梯位置</button><button id="kuPosBtn">產生目前位置文字</button></div>
         <textarea id="kuPosOut" rows="3" readonly style="display:none;width:100%;margin-top:6px;font-size:12px"></textarea>
         <div class="aseg" style="margin-top:6px"><button id="kuWallEd" aria-pressed="false">隔間編輯：關</button><button id="kuWallTool">工具：移除／恢復牆</button><button id="kuWallExp">產生隔間文字</button><button id="kuWallRst">重設隔間</button><button id="kuIcTool">圖示工具：拖曳移動</button><button id="kuLblEd" aria-pressed="false">空間文字：固定</button><button id="kuLblExp">產生空間文字位置</button></div>
@@ -1599,7 +1599,12 @@ function kuSync3Icons(){ku3Icons.forEach(g=>kuInner3.remove(g));
   ku3Icons=kuIcs.map(o=>{const g=kuIcBuild(o.type);g.position.set(o.group.position.x,0,o.group.position.z);kuInner3.add(g);return g;});}
 function kuSetMode(m){
   kuFloorNow=m; kuWallPt=null;
-  kuShell.visible=(m==='ext'); kuInner.visible=(m==='1'); kuInner2.visible=(m==='2'); kuInner3.visible=(m==='3'); show.kuiroom1=(m==='1'); show.kuiroom2=(m==='2'); show.kuiroom3=(m==='3'); if(m==='3')kuSync3Icons();
+  // 分層展開（exp）：1F、2F、3F 依高度往上分開同時顯示；單層模式回到各自樓板高度
+  const ex=(m==='exp'), GAP=1.0;
+  kuInner.position.y=0; kuInner2.position.y=ex?GAP:KU2_Y; kuInner3.position.y=ex?2*GAP:KU3_Y;
+  kuShell.visible=(m==='ext'); kuInner.visible=(m==='1'||ex); kuInner2.visible=(m==='2'||ex); kuInner3.visible=(m==='3'||ex);
+  show.kuiroom1=(m==='1'||ex); show.kuiroom2=(m==='2'||ex); show.kuiroom3=(m==='3'||ex);
+  if(m==='3'||ex)kuSync3Icons();
   // 樓梯圖示：1F 3D 時貼在地面，外觀時回到屋頂
   kuStairs.forEach(g=>g.meshes.forEach(o=>{const ic=o.geometry.type==='PlaneGeometry';
     o.position.y=m==='1'?(ic?0.15:0.05):(ic?bMeta.kui.top+0.1:bMeta.kui.top+0.005);o.visible=(m==='ext'||m==='1');}));
@@ -2098,7 +2103,7 @@ function select(id){
   else if(mode!=='ext'){if(selRoom){selRoom.material=felt(selRoom.userData.base);selRoom=null;}setMode('ext');}   // leaving the teaching building restores its exterior
   admSelect(id);
   // 點蕙質樓：自動開啟 1F 3D 並打開樓層清單；點其他建築時恢復蕙質樓外觀
-  if(id==='kui'){setPanel(true);kuSetMode('1');}
+  if(id==='kui'){setPanel(true);kuSetMode('exp');}
   else if(kuInner.visible)kuSetMode('ext');
   const counts={};FAC.filter(f=>f[3]===id).forEach(f=>counts[f[0]]=(counts[f[0]]||0)+1);
   const facs=Object.entries(counts).map(([t,n])=>`<span>${FACNAME[t]} × ${n}</span>`).join('');
