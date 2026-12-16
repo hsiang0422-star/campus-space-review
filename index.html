@@ -1362,6 +1362,10 @@ KU_PLAN.rooms.forEach(r=>{const w=kuRect(r),cx=(w.x0+w.x1)/2,cz=(w.z0+w.z1)/2,W=
   const col=KU_RT[t]||0xd9d4c8;
   const fl=new THREE.Mesh(new THREE.BoxGeometry(Math.max(0.03,W-0.01),0.016,Math.max(0.03,Dd-0.01)),felt(col));
   fl.position.set(cx,0.058,cz);fl.userData={kind:'kuroom',base:col};kuInner.add(fl);
+  [[w.x0,w.z0,w.x1,w.z0],[w.x0,w.z1,w.x1,w.z1],[w.x0,w.z0,w.x0,w.z1],[w.x1,w.z0,w.x1,w.z1]].forEach(([a,b,c,d])=>{
+    const horiz=(b===d),L=horiz?Math.abs(c-a):Math.abs(d-b);
+    const wm=new THREE.Mesh(new THREE.BoxGeometry(horiz?L:KU_WT,KU_WH,horiz?KU_WT:L),shellMat);
+    wm.position.set((a+c)/2,0.05+KU_WH/2,(b+d)/2);kuInner.add(wm);});
   if(!r[5].startsWith('（未標示')&&t!=='st'&&t!=='hall'){const L=addLabel(r[5],'room',new THREE.Vector3(),'kuiroom1');L.obj=fl;L.dy=0.32;}
 });
 show.kuiroom1=false;
