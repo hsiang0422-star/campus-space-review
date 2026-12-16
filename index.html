@@ -1518,7 +1518,7 @@ const KU_WALL_DEF={removed:["1|-1.165,-2.583|-1.379,-2.583","1|-1.379,-2.583|-1.
 let kuWallEdit=false, kuWallTool='remove', kuWallPt=null, kuWallDown=null, kuFloorNow='ext';
 const kuWallSt={removed:new Set(KU_WALL_DEF.removed),added:KU_WALL_DEF.added.map(a=>a.slice())};
 try{const v=JSON.parse(localStorage.getItem(KU_WALL_KEY)||'null');if(v&&Array.isArray(v.removed)&&Array.isArray(v.added)){kuWallSt.removed=new Set(v.removed);kuWallSt.added=v.added;}}catch(e){}
-kuWallSt.added.forEach(([f,a,b,c,d])=>kuAddWall(f===1?kuInner:kuInner2,f,a,b,c,d));
+kuWallSt.added.forEach(([f,a,b,c,d])=>kuAddWall(f===1?kuInner:(f===3?kuInner3:kuInner2),f,a,b,c,d));
 function kuWallVisible(o){for(let p=o;p;p=p.parent)if(!p.visible)return false;return true;}
 function kuWallApply(){kuWallMeshes.forEach(w=>{w.visible=!kuWallSt.removed.has(w.userData.wkey);});}
 function kuWallSave(){try{localStorage.setItem(KU_WALL_KEY,JSON.stringify({removed:[...kuWallSt.removed],added:kuWallSt.added}));}catch(_){}}
@@ -1527,7 +1527,7 @@ kuWallApply();
 canvas.addEventListener('pointerdown',e=>{kuWallDown=(kuDrag||kuStairDrag>=0||kuWcDrag>=0)?null:[e.clientX,e.clientY];});
 canvas.addEventListener('pointerup',e=>{
   if(!kuWallEdit||!kuWallDown||Math.hypot(e.clientX-kuWallDown[0],e.clientY-kuWallDown[1])>6)return;
-  const f=kuFloorNow; if(f!=='1'&&f!=='2')return;
+  const f=kuFloorNow; if(f!=='1'&&f!=='2'&&f!=='3')return;
   if(kuWallTool==='remove'){
     const hits=kuSetRay(e).intersectObjects(kuWallMeshes.filter(kuWallVisible),false);
     if(!hits.length){kuWallStatus('沒有點到牆');return;}
@@ -1535,7 +1535,7 @@ canvas.addEventListener('pointerup',e=>{
     if(kuWallSt.removed.has(k))kuWallSt.removed.delete(k);else kuWallSt.removed.add(k);
     kuWallApply();kuWallSave();kuWallStatus(kuWallSt.removed.has(k)?'已移除這段牆':'已恢復這段牆');
   }else{
-    const y=(f==='1'?0.05:KU2_Y+0.05), p=new THREE.Vector3();
+    const y=(f==='1'?0.05:(f==='2'?KU2_Y:KU3_Y)+0.05), p=new THREE.Vector3();
     if(!kuSetRay(e).ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,1,0),-y),p))return;
     if(!kuWallPt){kuWallPt=[p.x,p.z];kuWallStatus('已設定起點，再點一下設定終點');return;}
     let[x0,z0]=kuWallPt,x1=p.x,z1=p.z;
@@ -1544,7 +1544,7 @@ canvas.addEventListener('pointerup',e=>{
     if(Math.hypot(x1-x0,z1-z0)<0.05){kuWallStatus('牆太短，已取消');return;}
     const r=v=>Math.round(v*1000)/1000;
     const rec=[Number(f),r(x0),r(z0),r(x1),r(z1)];
-    kuAddWall(f==='1'?kuInner:kuInner2,rec[0],rec[1],rec[2],rec[3],rec[4]);
+    kuAddWall(f==='1'?kuInner:(f==='2'?kuInner2:kuInner3),rec[0],rec[1],rec[2],rec[3],rec[4]);
     kuWallSt.added.push(rec);
     kuWallApply();kuWallSave();kuWallStatus('已新增隔間');
   }
@@ -1568,23 +1568,25 @@ let kuIcInit=null;try{kuIcInit=JSON.parse(localStorage.getItem(KU2_ICON_KEY)||'n
 if(!Array.isArray(kuIcInit))kuIcInit=KU2_ICON_DEF;
 kuIcInit.forEach(([t,x,z])=>kuIcMake(t,x,z));
 {const eo=kuIcs.find(o=>o.type==='e'); if(eo){const EL=addLabel('電梯','room',new THREE.Vector3(),'kuiroom2');EL.obj=eo.group;EL.dy=0.35;EL.kf=1;}}
-function kuIcPick(e){if(!kuInner2.visible)return null;const hits=kuSetRay(e).intersectObjects(kuIcs.map(o=>o.group),true);if(!hits.length)return null;let ob=hits[0].object;while(ob&&!kuIcs.some(o=>o.group===ob))ob=ob.parent;return kuIcs.find(o=>o.group===ob)||null;}
+// 2F 用 kuIcs 本身；3F 用同順序的 ku3Icons 點選，再對應回 kuIcs
+function kuIcY(){return (kuInner3.visible&&!kuInner2.visible)?kuInner3.position.y:kuInner2.position.y;}
+function kuIcPick(e){const vis=kuInner2.visible?kuIcs.map(o=>o.group):(kuInner3.visible?ku3Icons:null);if(!vis)return null;const hits=kuSetRay(e).intersectObjects(vis,true);if(!hits.length)return null;let ob=hits[0].object;while(ob&&vis.indexOf(ob)<0)ob=ob.parent;const i=vis.indexOf(ob);return i<0?null:kuIcs[i];}
 function kuIcPlanePt(e,y){const p=new THREE.Vector3();return kuSetRay(e).ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,1,0),-y),p)?p:null;}
 canvas.addEventListener('pointerdown',e=>{
-  if(kuWallEdit||!kuInner2.visible||kuDrag||kuStairDrag>=0||kuWcDrag>=0)return;
+  if(kuWallEdit||!(kuInner2.visible||kuInner3.visible)||kuDrag||kuStairDrag>=0||kuWcDrag>=0)return;
   kuIcDown=[e.clientX,e.clientY];
   if(KU_IC_TOOLS[kuIcTool][1]!==null)return; // 新增／刪除在 pointerup 處理
   const o=kuIcPick(e);if(!o)return;
   kuIcDrag=o;controls.enabled=false;e.stopImmediatePropagation();e.preventDefault();try{canvas.setPointerCapture(e.pointerId);}catch(_){}
 },true);
-canvas.addEventListener('pointermove',e=>{if(!kuIcDrag)return;const p=kuIcPlanePt(e,kuInner2.position.y+0.05);if(p){kuIcDrag.group.position.x=p.x;kuIcDrag.group.position.z=p.z;}e.stopImmediatePropagation();},true);
+canvas.addEventListener('pointermove',e=>{if(!kuIcDrag)return;const p=kuIcPlanePt(e,kuIcY()+0.05);if(p){kuIcDrag.group.position.x=p.x;kuIcDrag.group.position.z=p.z;const i3=kuIcs.indexOf(kuIcDrag);if(ku3Icons[i3]){ku3Icons[i3].position.x=p.x;ku3Icons[i3].position.z=p.z;}}e.stopImmediatePropagation();},true);
 canvas.addEventListener('pointerup',e=>{
   if(kuIcDrag){kuIcDrag=null;controls.enabled=true;e.stopImmediatePropagation();kuIcSave();return;}
   const t=KU_IC_TOOLS[kuIcTool][1];
-  if(t===null||!kuIcDown||kuWallEdit||!kuInner2.visible||Math.hypot(e.clientX-kuIcDown[0],e.clientY-kuIcDown[1])>6)return;
-  if(t==='del'){const o=kuIcPick(e);if(o){kuIcRemove(o);kuIcSave();kuWallStatus('已刪除圖示');}else kuWallStatus('沒有點到圖示');return;}
-  const p=kuIcPlanePt(e,kuInner2.position.y+0.05);if(!p)return;
-  kuIcMake(t,Math.round(p.x*1000)/1000,Math.round(p.z*1000)/1000);kuIcSave();kuWallStatus('已新增'+(t==='e'?'電梯':'樓梯'));
+  if(t===null||!kuIcDown||kuWallEdit||!(kuInner2.visible||kuInner3.visible)||Math.hypot(e.clientX-kuIcDown[0],e.clientY-kuIcDown[1])>6)return;
+  if(t==='del'){const o=kuIcPick(e);if(o){kuIcRemove(o);kuIcSave();if(kuInner3.visible)kuSync3Icons();kuWallStatus('已刪除圖示');}else kuWallStatus('沒有點到圖示');return;}
+  const p=kuIcPlanePt(e,kuIcY()+0.05);if(!p)return;
+  kuIcMake(t,Math.round(p.x*1000)/1000,Math.round(p.z*1000)/1000);kuIcSave();if(kuInner3.visible)kuSync3Icons();kuWallStatus('已新增'+(t==='e'?'電梯':'樓梯'));
 },true);
 // 顯示 2F 圖示座標（方便核對）
 function kuIcReport(){if(kuInner2.visible)document.getElementById('kuWallMsg').textContent='2F 圖示：'+kuIcs.map(o=>o.type+'['+o.group.position.x.toFixed(3)+','+o.group.position.z.toFixed(3)+']').join(' ');}
