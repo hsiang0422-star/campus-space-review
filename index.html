@@ -1422,6 +1422,7 @@ function kuSetMode(m){
 }
 document.querySelectorAll('#kseg button[data-m]').forEach(b=>b.addEventListener('click',()=>kuSetMode(b.dataset.m)));
 kuSetMode('ext');
+window.__kuDbg={scene};
 
 // east side facade (from the side photo): brick floor bands, glazed upper floors, ground arcade columns, AC units, brick planter wall
 (function(){
