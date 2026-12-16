@@ -406,7 +406,8 @@ body.view-danger header{display:none!important}
       <div>
         <h2>蕙質樓樓層</h2>
         <div class="aseg" id="kseg"><button data-m="ext" aria-pressed="true">外觀</button><button data-m="1" aria-pressed="false">1F 3D</button><button data-ov="floorplans/kui-1f.html" aria-haspopup="dialog" aria-controls="ovLayer">1F 平面圖</button></div>
-        <div class="aseg" style="margin-top:6px"><button id="kuElevReset">重設電梯與樓梯位置</button></div>
+        <div class="aseg" style="margin-top:6px"><button id="kuElevReset">重設電梯與樓梯位置</button><button id="kuPosBtn">產生目前位置文字</button></div>
+        <textarea id="kuPosOut" rows="3" readonly style="display:none;width:100%;margin-top:6px;font-size:12px"></textarea>
         </div>
       <div class="info" id="info">
         <p>選樓層看教室配置，點任一間教室可看名稱與面積。</p>
@@ -1422,6 +1423,15 @@ function kuSetMode(m){
 }
 document.querySelectorAll('#kseg button[data-m]').forEach(b=>b.addEventListener('click',()=>kuSetMode(b.dataset.m)));
 kuSetMode('ext');
+// 產生目前電梯與樓梯位置的文字，複製後交給工程師寫成所有人共用的預設位置
+document.getElementById('kuPosBtn').onclick=()=>{
+  const e=[+kuElev.position.x.toFixed(4),+kuElev.position.z.toFixed(4)];
+  const s=kuStairs.map(g=>[+g.dx.toFixed(4),+g.dz.toFixed(4)]);
+  const out=document.getElementById('kuPosOut');
+  out.style.display='block';
+  out.value='電梯 '+JSON.stringify(e)+'\n樓梯 '+JSON.stringify(s);
+  out.select();
+};
 
 // east side facade (from the side photo): brick floor bands, glazed upper floors, ground arcade columns, AC units, brick planter wall
 (function(){
