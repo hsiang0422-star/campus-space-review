@@ -1590,9 +1590,16 @@ canvas.addEventListener('pointerup',e=>{
 function kuIcReport(){if(kuInner2.visible)document.getElementById('kuWallMsg').textContent='2F 圖示：'+kuIcs.map(o=>o.type+'['+o.group.position.x.toFixed(3)+','+o.group.position.z.toFixed(3)+']').join(' ');}
 document.querySelectorAll('#kseg button').forEach(b=>b.addEventListener('click',()=>setTimeout(kuIcReport,80)));
 document.getElementById('kuIcTool').onclick=()=>{kuIcTool=(kuIcTool+1)%KU_IC_TOOLS.length;document.getElementById('kuIcTool').textContent='圖示工具：'+KU_IC_TOOLS[kuIcTool][0];};
+// 3F 的電梯與樓梯圖示：與 2F 同位置（依 2F 目前的圖示座標，切到 3F 時重新產生）
+let ku3Icons=[];
+function kuIcBuild(t){const g=new THREE.Group();
+  const blk=new THREE.Mesh(new THREE.BoxGeometry(0.2,0.09,0.2),felt(t==='e'?0x3f8fd8:0xf2d64b));blk.position.y=0.095;g.add(blk);
+  const ic=new THREE.Mesh(new THREE.PlaneGeometry(0.26,0.26),iconMat(t));ic.rotation.x=-Math.PI/2;ic.position.y=0.19;g.add(ic);return g;}
+function kuSync3Icons(){ku3Icons.forEach(g=>kuInner3.remove(g));
+  ku3Icons=kuIcs.map(o=>{const g=kuIcBuild(o.type);g.position.set(o.group.position.x,0,o.group.position.z);kuInner3.add(g);return g;});}
 function kuSetMode(m){
   kuFloorNow=m; kuWallPt=null;
-  kuShell.visible=(m==='ext'); kuInner.visible=(m==='1'); kuInner2.visible=(m==='2'); kuInner3.visible=(m==='3'); show.kuiroom1=(m==='1'); show.kuiroom2=(m==='2'); show.kuiroom3=(m==='3');
+  kuShell.visible=(m==='ext'); kuInner.visible=(m==='1'); kuInner2.visible=(m==='2'); kuInner3.visible=(m==='3'); show.kuiroom1=(m==='1'); show.kuiroom2=(m==='2'); show.kuiroom3=(m==='3'); if(m==='3')kuSync3Icons();
   // 樓梯圖示：1F 3D 時貼在地面，外觀時回到屋頂
   kuStairs.forEach(g=>g.meshes.forEach(o=>{const ic=o.geometry.type==='PlaneGeometry';
     o.position.y=m==='1'?(ic?0.15:0.05):(ic?bMeta.kui.top+0.1:bMeta.kui.top+0.005);o.visible=(m==='ext'||m==='1');}));
