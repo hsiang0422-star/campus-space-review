@@ -1201,6 +1201,7 @@ const teach=bMeta.teach; teach.top=FHB*4;
 const BW={teach:{key:'campus3d-teach-walls-v1',label:'教學隔間',wh:0.24,mat:null,meshes:[],removed:new Set(),added:[],icons:[],lbl:{}},
           admin:{key:'campus3d-admin-walls-v1',label:'行政隔間',wh:0.2,mat:null,meshes:[],removed:new Set(),added:[],icons:[],lbl:{}}};
 let bwCur='kui', bwEdit=false, bwDown=null;
+const BW_ICN={e:'電梯',s:'樓梯（往上）',d:'樓梯（往下）',m:'男廁',f:'女廁',g:'性別友善廁所'};
 function bwAdd(b,f,grp,a,bb,c,d,wh){
   const horiz=(bb===d),L=horiz?Math.abs(c-a):Math.abs(d-bb);if(L<0.01)return null;
   const q=v=>Math.round(v*1000)/1000;
@@ -1317,7 +1318,7 @@ function setMode(m){
     if(m==='ext'){o.grp.visible=true;o.shell.visible=true;o.inner.visible=false;o.targetY=(f-1)*FHB;}
     else if(m==='exp'){o.grp.visible=true;o.shell.visible=false;o.inner.visible=true;o.targetY=(f-1)*1.15;}
     else{const n=+m;o.grp.visible=f<=n;o.shell.visible=f<n;o.inner.visible=f===n;o.targetY=(f-1)*FHB;}
-    show['room'+f]=(m===String(f));
+    show['room'+f]=(m===String(f))||m==='exp';show['bwic_teach'+f]=show['room'+f];
   });
   show.fl=(m==='exp');
   if(typeof updateDangerVis==='function')updateDangerVis();
@@ -1622,14 +1623,13 @@ document.getElementById('kuWallRst').onclick=()=>{try{localStorage.removeItem(KU
  // ---- 圖示（電梯／樓梯）與空間文字：教學大樓、行政大樓 ----
  let bwIcTool=0, bwIcDrag=null, bwIcDown=null, bwLblEdit=false, bwLblDrag=null;
  // 教學大樓可用的圖示：與校園地圖上既有的設施圖示相同（電梯、樓梯、廁所）
- const BW_ICN={e:'電梯',s:'樓梯（往上）',d:'樓梯（往下）',m:'男廁',f:'女廁',g:'性別友善廁所'};
- const BW_IC_TOOLS_TEACH=[['拖曳移動',null],['新增電梯','e'],['新增樓梯（往上）','s'],['新增樓梯（往下）','d'],['新增男廁','m'],['新增女廁','f'],['新增性別友善廁所','g'],['刪除圖示','del']];
+  const BW_IC_TOOLS_TEACH=[['拖曳移動',null],['新增電梯','e'],['新增樓梯（往上）','s'],['新增樓梯（往下）','d'],['新增男廁','m'],['新增女廁','f'],['新增性別友善廁所','g'],['刪除圖示','del']];
  function bwIcTools(){return bwCur==='teach'?BW_IC_TOOLS_TEACH:KU_IC_TOOLS;}
  function bwIcBuild(t){const g=new THREE.Group();const blk=new THREE.Mesh(new THREE.BoxGeometry(0.2,0.09,0.2),felt(FACCOL[t]));blk.position.y=0.095;g.add(blk);const ic=new THREE.Mesh(new THREE.PlaneGeometry(0.26,0.26),iconMat(t));ic.rotation.x=-Math.PI/2;ic.position.y=0.19;g.add(ic);return g;}
  const bwLbls=[];
  const bwFloorY=(b,f)=>bwGroup(b,f).parent.getWorldPosition(new THREE.Vector3()).y+0.05;
- function bwIcMake(b,f,t,x,z){const grp=bwGroup(b,f);if(!grp)return null;const g=(b==="teach"?bwIcBuild(t):kuIcBuild(t));g.position.set(x,0,z);grp.add(g);const o={f,t,g};BW[b].icons.push(o);return o;}
- function bwIcRemove(b,o){if(o.g.parent)o.g.parent.remove(o.g);BW[b].icons.splice(BW[b].icons.indexOf(o),1);}
+ function bwIcMake(b,f,t,x,z){const grp=bwGroup(b,f);if(!grp)return null;const g=(b==="teach"?bwIcBuild(t):kuIcBuild(t));g.position.set(x,0,z);grp.add(g);const o={f,t,g};const L=addLabel(BW_ICN[t]||t,'room',new THREE.Vector3(),'bwic_'+b+f);L.obj=g;L.dy=0.35;L.kf=1;o.L=L;BW[b].icons.push(o);return o;}
+ function bwIcRemove(b,o){if(o.L){o.L.el.remove();labels.splice(labels.indexOf(o.L),1);}if(o.g.parent)o.g.parent.remove(o.g);BW[b].icons.splice(BW[b].icons.indexOf(o),1);}
  function bwIcPick(b,e){const vis=BW[b].icons.filter(o=>kuWallVisible(o.g));if(!vis.length)return null;const hits=kuSetRay(e).intersectObjects(vis.map(o=>o.g),true);if(!hits.length)return null;let ob=hits[0].object;while(ob&&!vis.some(o=>o.g===ob))ob=ob.parent;return vis.find(o=>o.g===ob)||null;}
  function bwIcToggle(){bwIcTool=(bwIcTool+1)%bwIcTools().length;document.getElementById('kuIcTool').textContent='圖示工具：'+bwIcTools()[bwIcTool][0];}
  function bwIcReset(){BW[bwCur].icons.slice().forEach(o=>bwIcRemove(bwCur,o));bwSave(bwCur);kuWallStatus('已清除'+BW_NAME[bwCur]+'的電梯與樓梯圖示');}
@@ -1765,7 +1765,7 @@ function admSetMode(m){
     if(m==='ext'){o.grp.visible=true;o.shell.visible=true;o.inner.visible=false;o.grp.position.y=(f-1)*FHA;}
     else if(m==='exp'){o.grp.visible=true;o.shell.visible=false;o.inner.visible=true;o.grp.position.y=(f-1)*1.15;}
     else{const n=+m;o.grp.visible=f===n;o.shell.visible=false;o.inner.visible=f===n;o.grp.position.y=(f-1)*FHA;}
-    show['admroom'+f]=admNames&&((m==='exp')||(m===String(f)));
+    show['admroom'+f]=admNames&&((m==='exp')||(m===String(f)));show['bwic_admin'+f]=(m==='exp')||(m===String(f));
   });
   scene.traverse(o=>{if(o.userData&&o.userData.kind==='b'&&o.userData.id==='admin'&&!o.userData.adm)o.visible=false;});
   scene.traverse(o=>{if(o.userData&&o.userData.admExt)o.visible=(m==='ext');});
