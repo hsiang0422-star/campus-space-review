@@ -1404,7 +1404,7 @@ const kuElevReset=document.getElementById('kuElevReset');
 if(kuElevReset)kuElevReset.onclick=()=>{kuElevSet(...KU_ELEV_DEF);try{localStorage.removeItem(KU_ELEV_KEY);localStorage.removeItem(KU_WC_KEY);}catch(_){}kuStairReset();kuWcs.forEach(w=>kuWcSet(w,...w.def));};
 // 蕙質樓樓梯圖示（黃色）：可拖曳調整，位置存在這台裝置（與電梯共用「重設」按鈕）
 const KU_STAIR_KEY='campus3d-kui-stairs-v3';
-const KU_STAIR_DEF=[[-1.425,-3.5791],[-0.0166,0.9536],[0.772,0.9339]]; // 所有人共用的預設位置（工程師寫入），順序同 kuStairs
+const KU_STAIR_DEF=[[-1.425,-3.5791],[-0.0166,0.9536],[0.7835,1.0842]]; // 所有人共用的預設位置（工程師寫入），順序同 kuStairs
 const kuStairMap={};
 facGroup.children.forEach(o=>{if(o.userData&&o.userData.kind==='f'&&o.userData.bid==='kui'&&o.userData.t==='s'){const k=o.position.x.toFixed(4)+','+o.position.z.toFixed(4);(kuStairMap[k]=kuStairMap[k]||[]).push(o);}});
 const kuStairs=Object.values(kuStairMap).map(meshes=>{meshes.forEach(m=>{m.userData.bx=m.position.x;m.userData.bz=m.position.z;});
