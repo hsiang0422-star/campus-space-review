@@ -1585,7 +1585,7 @@ document.getElementById('kuWallRst').onclick=()=>{try{localStorage.removeItem(KU
    bwCur=b;kuWallEdit=false;bwEdit=false;kuWallPt=null;
    const ed=document.getElementById('kuWallEd');ed.setAttribute('aria-pressed','false');ed.textContent='隔間編輯：關';
    document.getElementById('kuWallTool').textContent='工具：'+(kuWallTool==='remove'?'移除／恢復牆':'新增隔間');
-   bwLblSetEdit(false);{const le=document.getElementById('kuLblEd');le.setAttribute('aria-pressed',String(b==='kui'&&kuLblEdit));le.textContent='空間文字：'+(b==='kui'&&kuLblEdit?'可拖曳':'固定');}document.getElementById('kuIcTool').textContent='圖示工具：'+(b==='kui'?KU_IC_TOOLS[kuIcTool][0]:KU_IC_TOOLS[bwIcTool][0]);
+   bwLblSetEdit(false);{const le=document.getElementById('kuLblEd');le.setAttribute('aria-pressed',String(b==='kui'&&kuLblEdit));le.textContent='空間文字：'+(b==='kui'&&kuLblEdit?'可拖曳':'固定');}document.getElementById('kuIcTool').textContent='圖示工具：'+(b==='kui'?KU_IC_TOOLS[kuIcTool][0]:(bwIcTool=0,bwIcTools()[0][0]));
    document.querySelectorAll('#bwSel button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.b===b)));
    document.getElementById('kuPosOut').style.display='none';
    kuWallStatus('目前：'+BW_NAME[b]+(b==='kui'?'':'（隔間、圖示、空間文字都可以編輯）'));
@@ -1621,12 +1621,17 @@ document.getElementById('kuWallRst').onclick=()=>{try{localStorage.removeItem(KU
  });
  // ---- 圖示（電梯／樓梯）與空間文字：教學大樓、行政大樓 ----
  let bwIcTool=0, bwIcDrag=null, bwIcDown=null, bwLblEdit=false, bwLblDrag=null;
+ // 教學大樓可用的圖示：與校園地圖上既有的設施圖示相同（電梯、樓梯、廁所）
+ const BW_ICN={e:'電梯',s:'樓梯（往上）',d:'樓梯（往下）',m:'男廁',f:'女廁',g:'性別友善廁所'};
+ const BW_IC_TOOLS_TEACH=[['拖曳移動',null],['新增電梯','e'],['新增樓梯（往上）','s'],['新增樓梯（往下）','d'],['新增男廁','m'],['新增女廁','f'],['新增性別友善廁所','g'],['刪除圖示','del']];
+ function bwIcTools(){return bwCur==='teach'?BW_IC_TOOLS_TEACH:KU_IC_TOOLS;}
+ function bwIcBuild(t){const g=new THREE.Group();const blk=new THREE.Mesh(new THREE.BoxGeometry(0.2,0.09,0.2),felt(FACCOL[t]));blk.position.y=0.095;g.add(blk);const ic=new THREE.Mesh(new THREE.PlaneGeometry(0.26,0.26),iconMat(t));ic.rotation.x=-Math.PI/2;ic.position.y=0.19;g.add(ic);return g;}
  const bwLbls=[];
  const bwFloorY=(b,f)=>bwGroup(b,f).parent.getWorldPosition(new THREE.Vector3()).y+0.05;
- function bwIcMake(b,f,t,x,z){const grp=bwGroup(b,f);if(!grp)return null;const g=kuIcBuild(t);g.position.set(x,0,z);grp.add(g);const o={f,t,g};BW[b].icons.push(o);return o;}
+ function bwIcMake(b,f,t,x,z){const grp=bwGroup(b,f);if(!grp)return null;const g=(b==="teach"?bwIcBuild(t):kuIcBuild(t));g.position.set(x,0,z);grp.add(g);const o={f,t,g};BW[b].icons.push(o);return o;}
  function bwIcRemove(b,o){if(o.g.parent)o.g.parent.remove(o.g);BW[b].icons.splice(BW[b].icons.indexOf(o),1);}
  function bwIcPick(b,e){const vis=BW[b].icons.filter(o=>kuWallVisible(o.g));if(!vis.length)return null;const hits=kuSetRay(e).intersectObjects(vis.map(o=>o.g),true);if(!hits.length)return null;let ob=hits[0].object;while(ob&&!vis.some(o=>o.g===ob))ob=ob.parent;return vis.find(o=>o.g===ob)||null;}
- function bwIcToggle(){bwIcTool=(bwIcTool+1)%KU_IC_TOOLS.length;document.getElementById('kuIcTool').textContent='圖示工具：'+KU_IC_TOOLS[bwIcTool][0];}
+ function bwIcToggle(){bwIcTool=(bwIcTool+1)%bwIcTools().length;document.getElementById('kuIcTool').textContent='圖示工具：'+bwIcTools()[bwIcTool][0];}
  function bwIcReset(){BW[bwCur].icons.slice().forEach(o=>bwIcRemove(bwCur,o));bwSave(bwCur);kuWallStatus('已清除'+BW_NAME[bwCur]+'的電梯與樓梯圖示');}
  function bwIcExport(){const out=document.getElementById('kuPosOut');out.style.display='block';out.value='圖示 '+JSON.stringify(BW[bwCur].icons.map(o=>[o.f,o.t,+o.g.position.x.toFixed(4),+o.g.position.z.toFixed(4)]));out.select();}
  function bwLblRegister(){const cnt={};labels.forEach(L=>{const m=/^(admroom|room)(\d)$/.exec(L.group||'');if(!m)return;const b=m[1]==='room'?'teach':'admin',f=+m[2],k=b+'|'+f;const n=(cnt[k]=(cnt[k]||0)+1)-1;L.bwkey=k+'#'+n;L.bwb=b;bwLbls.push(L);
@@ -1640,16 +1645,16 @@ document.getElementById('kuWallRst').onclick=()=>{try{localStorage.removeItem(KU
  function bwLblToggle(){bwLblSetEdit(!bwLblEdit);const el=document.getElementById('kuLblEd');el.setAttribute('aria-pressed',String(bwLblEdit));el.textContent='空間文字：'+(bwLblEdit?'可拖曳':'固定');kuWallStatus(bwLblEdit?'拖曳'+BW_NAME[bwCur]+'的空間文字可調整位置':'');}
  function bwLblExport(){const out=document.getElementById('kuPosOut');out.style.display='block';out.value=BW[bwCur].label.replace('隔間','空間文字')+' '+JSON.stringify(BW[bwCur].lbl);out.select();}
  bwLblRegister();
- canvas.addEventListener('pointerdown',e=>{if(bwCur==='kui'||bwEdit||bwLblEdit||kuDrag||kuStairDrag>=0||kuWcDrag>=0)return;bwIcDown=[e.clientX,e.clientY];if(KU_IC_TOOLS[bwIcTool][1]!==null)return;const o=bwIcPick(bwCur,e);if(!o)return;bwIcDrag=o;controls.enabled=false;e.stopImmediatePropagation();e.preventDefault();try{canvas.setPointerCapture(e.pointerId);}catch(_){}},true);
+ canvas.addEventListener('pointerdown',e=>{if(bwCur==='kui'||bwEdit||bwLblEdit||kuDrag||kuStairDrag>=0||kuWcDrag>=0)return;bwIcDown=[e.clientX,e.clientY];if(bwIcTools()[bwIcTool][1]!==null)return;const o=bwIcPick(bwCur,e);if(!o)return;bwIcDrag=o;controls.enabled=false;e.stopImmediatePropagation();e.preventDefault();try{canvas.setPointerCapture(e.pointerId);}catch(_){}},true);
  canvas.addEventListener('pointermove',e=>{if(!bwIcDrag)return;const p=kuIcPlanePt(e,bwFloorY(bwCur,bwIcDrag.f));if(p){bwIcDrag.g.position.x=p.x;bwIcDrag.g.position.z=p.z;}e.stopImmediatePropagation();},true);
  canvas.addEventListener('pointerup',e=>{
    if(bwIcDrag){bwIcDrag=null;controls.enabled=true;e.stopImmediatePropagation();bwSave(bwCur);return;}
-   const t=KU_IC_TOOLS[bwIcTool][1];
+   const t=bwIcTools()[bwIcTool][1];
    if(bwCur==='kui'||bwEdit||bwLblEdit||t===null||!bwIcDown||Math.hypot(e.clientX-bwIcDown[0],e.clientY-bwIcDown[1])>6)return;
    if(t==='del'){const o=bwIcPick(bwCur,e);if(o){bwIcRemove(bwCur,o);bwSave(bwCur);kuWallStatus('已刪除圖示');}else kuWallStatus('沒有點到圖示');return;}
    const f=bwFloorNow();if(!f){kuWallStatus('請先選擇單一樓層再新增圖示');return;}
    const p=kuIcPlanePt(e,bwFloorY(bwCur,f));if(!p)return;
-   bwIcMake(bwCur,f,t,Math.round(p.x*1000)/1000,Math.round(p.z*1000)/1000);bwSave(bwCur);kuWallStatus('已新增'+(t==='e'?'電梯':'樓梯'));
+   bwIcMake(bwCur,f,t,Math.round(p.x*1000)/1000,Math.round(p.z*1000)/1000);bwSave(bwCur);kuWallStatus('已新增'+BW_ICN[t]);
  },true);
  Object.assign(window,{bwIcToggle,bwIcReset,bwIcExport,bwLblToggle,bwLblExport});}
 // ---- 2F 樓梯／電梯圖示（可拖曳、新增、刪除，位置存在這台裝置）----
