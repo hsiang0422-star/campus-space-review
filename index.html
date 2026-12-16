@@ -383,7 +383,7 @@ body.view-danger header{display:none!important}
       <div class="phead dhead" id="qhead" title="拖曳移動，雙擊回到原位"><span class="grip" aria-hidden="true"></span>校園危險地點測驗・拖曳移動<button class="collapse" id="qMin">收合</button><button class="collapse" id="qClose">關閉</button></div>
       <div class="plbody" id="qbody"></div>
     </aside>
-<aside class="plist" id="kpanel" hidden aria-label="設施編輯" style="left:330px;top:60px;right:auto;width:320px"><div class="phead dhead" id="khead" title="拖曳移動，雙擊回到原位"><span class="grip" aria-hidden="true"></span>設施編輯・拖曳移動<button class="collapse" id="kpMin">收合</button><button class="collapse" id="kpClose">關閉</button></div><div class="plbody"><div class="aseg" id="bwSel"><button data-b="kui" aria-pressed="true">蕙質樓</button><button data-b="teach" aria-pressed="false">教學大樓</button><button data-b="admin" aria-pressed="false">行政大樓</button></div><div class="aseg" style="margin-top:6px"><button id="kuElevReset">重設電梯與樓梯位置</button><button id="kuPosBtn">產生目前位置文字</button></div>
+<aside class="plist" id="kpanel" hidden aria-label="設施編輯" style="left:330px;top:60px;right:auto;width:320px"><div class="phead dhead" id="khead" title="拖曳移動，雙擊回到原位"><span class="grip" aria-hidden="true"></span>設施編輯・拖曳移動<button class="collapse" id="kpMin">收合</button><button class="collapse" id="kpClose">關閉</button></div><div class="plbody"><div class="aseg" id="bwSel"><button data-b="kui" aria-pressed="true">蕙質樓</button><button data-b="teach" aria-pressed="false">教學大樓</button><button data-b="admin" aria-pressed="false">行政大樓</button></div><div class="aseg" id="icTools" style="margin-top:6px"></div><div class="aseg" style="margin-top:6px"><button id="kuElevReset">重設電梯與樓梯位置</button><button id="kuPosBtn">產生目前位置文字</button></div>
         <textarea id="kuPosOut" rows="3" readonly style="display:none;width:100%;margin-top:6px;font-size:12px"></textarea>
         <div class="aseg" style="margin-top:6px"><button id="kuWallEd" aria-pressed="false">隔間編輯：關</button><button id="kuWallTool">工具：移除／恢復牆</button><button id="kuWallExp">產生隔間文字</button><button id="kuWallRst">重設隔間</button><button id="kuIcTool">圖示工具：拖曳移動</button><button id="kuLblEd" aria-pressed="false">空間文字：固定</button><button id="kuLblExp">產生空間文字位置</button></div>
         <div style="font-size:12px;margin-top:4px"><span id="kuWallMsg"></span></div></div></aside>
@@ -1589,7 +1589,7 @@ document.getElementById('kuWallRst').onclick=()=>{try{localStorage.removeItem(KU
    bwLblSetEdit(false);{const le=document.getElementById('kuLblEd');le.setAttribute('aria-pressed',String(b==='kui'&&kuLblEdit));le.textContent='空間文字：'+(b==='kui'&&kuLblEdit?'可拖曳':'固定');}document.getElementById('kuIcTool').textContent='圖示工具：'+(b==='kui'?KU_IC_TOOLS[kuIcTool][0]:(bwIcTool=0,bwIcTools()[0][0]));
    document.querySelectorAll('#bwSel button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.b===b)));
    document.getElementById('kuPosOut').style.display='none';
-   kuWallStatus('目前：'+BW_NAME[b]+(b==='kui'?'':'（隔間、圖示、空間文字都可以編輯）'));
+   bwIcRender();kuWallStatus('目前：'+BW_NAME[b]+(b==='kui'?'':'（隔間、圖示、空間文字都可以編輯）'));
  }
  document.querySelectorAll('#bwSel button').forEach(x=>x.addEventListener('click',()=>bwSelect(x.dataset.b)));
  document.getElementById('kuWallEd').onclick=()=>{bwCur==='kui'?kEd():bwEditToggle();};
@@ -1656,7 +1656,13 @@ document.getElementById('kuWallRst').onclick=()=>{try{localStorage.removeItem(KU
    const p=kuIcPlanePt(e,bwFloorY(bwCur,f));if(!p)return;
    bwIcMake(bwCur,f,t,Math.round(p.x*1000)/1000,Math.round(p.z*1000)/1000);bwSave(bwCur);kuWallStatus('已新增'+BW_ICN[t]);
  },true);
- Object.assign(window,{bwIcToggle,bwIcReset,bwIcExport,bwLblToggle,bwLblExport});}
+  // 圖示工具按鈕直接放在「設施編輯」卡片內：點一下選取，再點地圖即可新增（或點「刪除圖示」後點圖示刪除）
+ document.getElementById('kuIcTool').style.display='none';
+ function bwIcSetTool(i){if(bwCur==='kui')kuIcTool=i;else bwIcTool=i;bwIcRender();}
+ function bwIcRender(){const box=document.getElementById('icTools');if(!box)return;const list=bwIcTools(),cur=bwCur==='kui'?kuIcTool:bwIcTool;
+   box.innerHTML='';list.forEach((t,i)=>{const b=document.createElement('button');b.textContent=t[0];b.setAttribute('aria-pressed',String(i===cur));b.onclick=()=>bwIcSetTool(i);box.appendChild(b);});}
+ bwIcRender();
+ Object.assign(window,{bwIcSetTool});Object.assign(window,{bwIcToggle,bwIcReset,bwIcExport,bwLblToggle,bwLblExport});}
 // ---- 2F 樓梯／電梯圖示（可拖曳、新增、刪除，位置存在這台裝置）----
 const KU2_ICON_KEY='campus3d-kui-icons2-v7';
 const KU2_ICON_DEF=[['e',-3.0868,-2.8632],['s',-3.2166,-3.1464],['s',-1.126,-3.1678]]; // 所有人共用的預設位置（工程師寫入）
