@@ -1342,7 +1342,7 @@ Object.entries(ADMIN_PLAN).forEach(([fk,D])=>{
 
 // ---------- 蕙質樓 1F 3D 模型（依平面圖比例；像素座標取自 floorplans/kui-1f.png，1085×1501）----------
 const KU_S=2.45/970, KU_X0=10.825, KU_Z0=3.75, KU_PX=550, KU_PY=540, KU_H=0.88, KU_WH=0.2, KU_WT=0.022;
-const kuPw=(px,py)=>P(KU_X0-(px-KU_PX)*KU_S, KU_Z0-(py-KU_PY)*KU_S); // 平面圖旋轉 180°（入口朝北）
+const kuPw=(px,py)=>P(KU_X0+(px-KU_PX)*KU_S, KU_Z0+(py-KU_PY)*KU_S); // 平面圖依原圖方向（未旋轉）
 const kuRect=r=>{const[a,b]=kuPw(r[0],r[1]),[c,d]=kuPw(r[2],r[3]);return{x0:Math.min(a,c),x1:Math.max(a,c),z0:Math.min(b,d),z1:Math.max(b,d)};};
 const KU_RT={off:0xb9a7e0,util:0xd9d4c8,wc:0x5fb3e6,st:0xf0c58a,el:0x9fd3c7,hall:0xece8df};
 const KU_PLAN={foot:[[65,30,1035,1047],[150,1047,950,1200],[376,1200,658,1310]],rooms:[
@@ -1371,8 +1371,8 @@ KU_PLAN.rooms.forEach(r=>{const w=kuRect(r),cx=(w.x0+w.x1)/2,cz=(w.z0+w.z1)/2,W=
 });
 show.kuiroom1=false;
 // 電梯：可在 1F 3D 中直接拖曳，位置存在這台裝置的瀏覽器（localStorage），按「重設電梯位置」回到預設
-const KU_ELEV_KEY='campus3d-kui-elev-v2';
-const KU_ELEV_DEF=[-2.175,-5.7149]; // 所有人共用的預設位置（工程師寫入）
+const KU_ELEV_KEY='campus3d-kui-elev-v3';
+const KU_ELEV_DEF=[-2.175,-2.7851]; // 預設位置（旋轉後重新設定）
 const kuElev=new THREE.Mesh(new THREE.BoxGeometry(0.14,0.3,0.21),felt(0x9fd3c7));
 kuElev.userData={kuElev:true};
 // 電梯圖示（平放在電梯盒頂面，隨電梯一起拖曳）
@@ -1397,8 +1397,8 @@ canvas.addEventListener('pointercancel',kuDragEnd,true);
 const kuElevReset=document.getElementById('kuElevReset');
 if(kuElevReset)kuElevReset.onclick=()=>{kuElevSet(...KU_ELEV_DEF);try{localStorage.removeItem(KU_ELEV_KEY);localStorage.removeItem(KU_WC_KEY);}catch(_){}kuStairReset();kuWcs.forEach(w=>kuWcSet(w,...w.def));};
 // 蕙質樓樓梯圖示（黃色）：可拖曳調整，位置存在這台裝置（與電梯共用「重設」按鈕）
-const KU_STAIR_KEY='campus3d-kui-stairs-v2';
-const KU_STAIR_DEF=[[-3.1226,-3.6504],[-0.0068,0.9391],[0.7688,0.9276]]; // 所有人共用的預設位置（工程師寫入），順序同 kuStairs
+const KU_STAIR_KEY='campus3d-kui-stairs-v3';
+const KU_STAIR_DEF=[]; // 所有人共用的預設位置（工程師寫入），順序同 kuStairs
 const kuStairMap={};
 facGroup.children.forEach(o=>{if(o.userData&&o.userData.kind==='f'&&o.userData.bid==='kui'&&o.userData.t==='s'){const k=o.position.x.toFixed(4)+','+o.position.z.toFixed(4);(kuStairMap[k]=kuStairMap[k]||[]).push(o);}});
 const kuStairs=Object.values(kuStairMap).map(meshes=>{meshes.forEach(m=>{m.userData.bx=m.position.x;m.userData.bz=m.position.z;});
@@ -1418,7 +1418,7 @@ const kuStairEnd=e=>{if(kuStairDrag<0)return;kuStairDrag=-1;controls.enabled=tru
 canvas.addEventListener('pointerup',kuStairEnd,true);
 canvas.addEventListener('pointercancel',kuStairEnd,true);
 // 蕙質樓廁所圖示（與樓梯相同：1F 3D 中可拖曳，位置存在這台裝置；「產生目前位置文字」可匯出）
-const KU_WC_KEY='campus3d-kui-wc-v2';
+const KU_WC_KEY='campus3d-kui-wc-v3';
 const KU_WC_DEF=[]; // 所有人共用的預設位置（工程師寫入），順序同 KU_WC_ROOMS
 const KU_WC_ROOMS=[[65,435,222,540],[65,540,222,648],[878,435,1035,540],[878,540,1035,648]];
 const kuWcs=KU_WC_ROOMS.map((r,i)=>{const[a,b]=kuPw((r[0]+r[2])/2,(r[1]+r[3])/2);const g=new THREE.Group();
