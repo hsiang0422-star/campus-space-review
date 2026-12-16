@@ -1395,7 +1395,7 @@ const kuDragEnd=e=>{if(!kuDrag)return;kuDrag=false;controls.enabled=true;e.stopI
 canvas.addEventListener('pointerup',kuDragEnd,true);
 canvas.addEventListener('pointercancel',kuDragEnd,true);
 const kuElevReset=document.getElementById('kuElevReset');
-if(kuElevReset)kuElevReset.onclick=()=>{kuElevSet(...KU_ELEV_DEF);try{localStorage.removeItem(KU_ELEV_KEY);}catch(_){}kuStairReset();};
+if(kuElevReset)kuElevReset.onclick=()=>{kuElevSet(...KU_ELEV_DEF);try{localStorage.removeItem(KU_ELEV_KEY);localStorage.removeItem(KU_WC_KEY);}catch(_){}kuStairReset();kuWcs.forEach(w=>kuWcSet(w,...w.def));};
 // 蕙質樓樓梯圖示（黃色）：可拖曳調整，位置存在這台裝置（與電梯共用「重設」按鈕）
 const KU_STAIR_KEY='campus3d-kui-stairs-v2';
 const KU_STAIR_DEF=[[-3.1226,-3.6504],[-0.0068,0.9391],[0.7688,0.9276]]; // 所有人共用的預設位置（工程師寫入），順序同 kuStairs
@@ -1417,6 +1417,24 @@ canvas.addEventListener('pointermove',e=>{if(kuStairDrag<0)return;const p=new TH
 const kuStairEnd=e=>{if(kuStairDrag<0)return;kuStairDrag=-1;controls.enabled=true;e.stopImmediatePropagation();kuStairSave();};
 canvas.addEventListener('pointerup',kuStairEnd,true);
 canvas.addEventListener('pointercancel',kuStairEnd,true);
+// 蕙質樓廁所圖示（與樓梯相同：1F 3D 中可拖曳，位置存在這台裝置；「產生目前位置文字」可匯出）
+const KU_WC_KEY='campus3d-kui-wc-v2';
+const KU_WC_DEF=[]; // 所有人共用的預設位置（工程師寫入），順序同 KU_WC_ROOMS
+const KU_WC_ROOMS=[[65,435,222,540],[65,540,222,648],[878,435,1035,540],[878,540,1035,648]];
+const kuWcs=KU_WC_ROOMS.map((r,i)=>{const[a,b]=kuPw((r[0]+r[2])/2,(r[1]+r[3])/2);const g=new THREE.Group();
+  const blk=new THREE.Mesh(new THREE.BoxGeometry(0.2,0.09,0.2),felt(0x5fb3e6));blk.position.y=0.095;g.add(blk);
+  const ic=new THREE.Mesh(new THREE.PlaneGeometry(0.26,0.26),iconMat('g'));ic.rotation.x=-Math.PI/2;ic.position.y=0.19;g.add(ic);
+  kuInner.add(g);return {group:g,def:KU_WC_DEF[i]||[a,b]};});
+const kuWcSet=(w,x,z)=>{w.group.position.set(x,0,z);};
+kuWcs.forEach(w=>kuWcSet(w,...w.def));
+try{const v=JSON.parse(localStorage.getItem(KU_WC_KEY)||'null');if(Array.isArray(v)&&v.length===kuWcs.length)v.forEach((d,i)=>{if(Array.isArray(d)&&d.length===2&&d.every(Number.isFinite))kuWcSet(kuWcs[i],d[0],d[1]);});}catch(e){}
+let kuWcDrag=-1;
+const kuWcPick=e=>{if(!kuInner.visible)return -1;const hits=kuSetRay(e).intersectObjects(kuWcs.map(w=>w.group),true);if(!hits.length)return -1;let o=hits[0].object;while(o&&!kuWcs.some(w=>w.group===o))o=o.parent;return kuWcs.findIndex(w=>w.group===o);};
+canvas.addEventListener('pointerdown',e=>{if(kuDrag||kuStairDrag>=0)return;const i=kuWcPick(e);if(i<0)return;kuWcDrag=i;controls.enabled=false;e.stopImmediatePropagation();e.preventDefault();try{canvas.setPointerCapture(e.pointerId);}catch(_){}},true);
+canvas.addEventListener('pointermove',e=>{if(kuWcDrag<0)return;const p=new THREE.Vector3();if(kuSetRay(e).ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,1,0),0),p))kuWcSet(kuWcs[kuWcDrag],p.x,p.z);e.stopImmediatePropagation();},true);
+const kuWcEnd=e=>{if(kuWcDrag<0)return;kuWcDrag=-1;controls.enabled=true;e.stopImmediatePropagation();try{localStorage.setItem(KU_WC_KEY,JSON.stringify(kuWcs.map(w=>[w.group.position.x,w.group.position.z])));}catch(_){}};
+canvas.addEventListener('pointerup',kuWcEnd,true);
+canvas.addEventListener('pointercancel',kuWcEnd,true);
 function kuSetMode(m){
   kuShell.visible=(m==='ext'); kuInner.visible=(m!=='ext'); show.kuiroom1=(m==='1');
   // 樓梯圖示：1F 3D 時貼在地面，外觀時回到屋頂
@@ -1437,7 +1455,8 @@ document.getElementById('kuPosBtn').onclick=()=>{
   const s=kuStairs.map(g=>[+g.dx.toFixed(4),+g.dz.toFixed(4)]);
   const out=document.getElementById('kuPosOut');
   out.style.display='block';
-  out.value='電梯 '+JSON.stringify(e)+'\n樓梯 '+JSON.stringify(s);
+  const w=kuWcs.map(x=>[+x.group.position.x.toFixed(4),+x.group.position.z.toFixed(4)]);
+  out.value='電梯 '+JSON.stringify(e)+'\n樓梯 '+JSON.stringify(s)+'\n廁所 '+JSON.stringify(w);
   out.select();
 };
 
