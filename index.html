@@ -383,7 +383,7 @@ body.view-danger header{display:none!important}
       <div class="phead dhead" id="qhead" title="拖曳移動，雙擊回到原位"><span class="grip" aria-hidden="true"></span>校園危險地點測驗・拖曳移動<button class="collapse" id="qMin">收合</button><button class="collapse" id="qClose">關閉</button></div>
       <div class="plbody" id="qbody"></div>
     </aside>
-<aside class="plist" id="kpanel" hidden aria-label="設施編輯" style="left:330px;top:60px;right:auto;width:320px"><div class="phead dhead" id="khead" title="拖曳移動，雙擊回到原位"><span class="grip" aria-hidden="true"></span>設施編輯・拖曳移動<button class="collapse" id="kpMin">收合</button><button class="collapse" id="kpClose">關閉</button></div><div class="plbody"><div class="aseg" id="bwSel"><button data-b="kui" aria-pressed="true">蕙質樓</button><button data-b="teach" aria-pressed="false">教學大樓</button><button data-b="admin" aria-pressed="false">行政大樓</button></div><div class="aseg" id="icTools" style="margin-top:6px"></div><div class="aseg" style="margin-top:6px"><button id="kuElevReset">重設電梯與樓梯位置</button><button id="kuPosBtn">產生目前位置文字</button></div>
+<aside class="plist" id="kpanel" hidden aria-label="設施編輯" style="left:330px;top:60px;right:auto;width:320px"><div class="phead dhead" id="khead" title="拖曳移動，雙擊回到原位"><span class="grip" aria-hidden="true"></span>設施編輯・拖曳移動<button class="collapse" id="kpMin">收合</button><button class="collapse" id="kpClose">關閉</button></div><div class="plbody"><div class="aseg" id="bwSel"><button data-b="kui" aria-pressed="true">蕙質樓</button><button data-b="teach" aria-pressed="false">教學大樓</button><button data-b="admin" aria-pressed="false">行政大樓</button></div><div class="accedit" id="fcBox" style="margin-top:6px"><h4 style="margin:0 0 4px">本樓層設施</h4><p id="fcHint" style="font-size:12px;margin:0 0 6px"></p><div id="fcChips" class="fcwrap"></div><div class="aseg" style="margin-top:6px"><select id="fcType"></select><button id="fcAdd">＋ 新增設施</button><button id="fcDel" disabled>刪除選取的設施</button></div><div class="aseg" style="margin-top:6px"><button id="fcExp">產生設施文字</button></div></div><style>.fcwrap{display:flex;flex-wrap:wrap;gap:4px}.fcchip{padding:4px 9px;border-radius:12px;border:1px solid #bda98a;background:#fffaf0;color:#3d3125;font-size:13px;cursor:pointer}.fcchip.off{background:#ddd;color:#888;text-decoration:line-through}.fcchip.sel{outline:2px solid #e8352a;outline-offset:1px}.fcnone{font-size:12px;opacity:.7}</style><div class="aseg" style="margin-top:6px"><button id="kuElevReset">重設電梯與樓梯位置</button><button id="kuPosBtn">產生目前位置文字</button></div>
         <textarea id="kuPosOut" rows="3" readonly style="display:none;width:100%;margin-top:6px;font-size:12px"></textarea>
         <div class="aseg" style="margin-top:6px"><button id="kuWallEd" aria-pressed="false">隔間編輯：關</button><button id="kuWallTool">工具：移除／恢復牆</button><button id="kuWallExp">產生隔間文字</button><button id="kuWallRst">重設隔間</button><button id="kuIcTool">圖示工具：拖曳移動</button><button id="kuLblEd" aria-pressed="false">空間文字：固定</button><button id="kuLblExp">產生空間文字位置</button></div>
         <div style="font-size:12px;margin-top:4px"><span id="kuWallMsg"></span></div></div></aside>
@@ -1214,7 +1214,7 @@ function bwAdd(b,f,grp,a,bb,c,d,wh){
   grp.add(wm);B.meshes.push(wm);return wm;
 }
 function bwApply(b){BW[b].meshes.forEach(m=>{m.visible=!BW[b].removed.has(m.userData.bwkey);});}
-function bwSave(b){try{localStorage.setItem(BW[b].key,JSON.stringify({removed:[...BW[b].removed],added:BW[b].added,icons:BW[b].icons.map(o=>[o.f,o.t,+o.g.position.x.toFixed(4),+o.g.position.z.toFixed(4)]),lbl:BW[b].lbl}));}catch(_){}}
+function bwSave(b){try{localStorage.setItem(BW[b].key,JSON.stringify({removed:[...BW[b].removed],added:BW[b].added,icons:BW[b].icons.map(o=>[o.f,o.t,+o.g.position.x.toFixed(4),+o.g.position.z.toFixed(4),o.hid?1:0]),lbl:BW[b].lbl}));}catch(_){}}
 function bwGroup(b,f){const o=b==='teach'?floorObjs[f]:admObjs[f];return o?o.inner:null;}
 function bwFloorNow(){const m=bwCur==='teach'?mode:(bwCur==='admin'?admMode:'');return /^\d$/.test(m)?+m:null;}
 const floorObjs={}, roomIcons=[];
@@ -1574,7 +1574,7 @@ document.getElementById('kuWallRst').onclick=()=>{try{localStorage.removeItem(KU
 {const kEd=document.getElementById('kuWallEd').onclick,kTl=document.getElementById('kuWallTool').onclick,kEx=document.getElementById('kuWallExp').onclick,kRs=document.getElementById('kuWallRst').onclick;
  const BW_NAME={kui:'蕙質樓',teach:'教學大樓',admin:'行政大樓'};
  function bwInit(){for(const b of['teach','admin']){const B=BW[b];
-   try{const v=JSON.parse(localStorage.getItem(B.key)||'null');if(v&&Array.isArray(v.removed)){B.removed=new Set(v.removed);B.added=Array.isArray(v.added)?v.added:[];B.lbl=(v.lbl&&typeof v.lbl==='object')?v.lbl:{};if(Array.isArray(v.icons))v.icons.forEach(([f,t,x,z])=>bwIcMake(b,f,t,x,z));}}catch(e){}
+   try{const v=JSON.parse(localStorage.getItem(B.key)||'null');if(v&&Array.isArray(v.removed)){B.removed=new Set(v.removed);B.added=Array.isArray(v.added)?v.added:[];B.lbl=(v.lbl&&typeof v.lbl==='object')?v.lbl:{};if(Array.isArray(v.icons))v.icons.forEach(([f,t,x,z,h])=>{const o=bwIcMake(b,f,t,x,z);if(o&&h){o.hid=true;o.g.visible=false;}});}}catch(e){}
    B.added.forEach(([f,x0,z0,x1,z1])=>{const g=bwGroup(b,f);if(g){const m=bwAdd(b,f,g,x0,z0,x1,z1,B.wh);if(m)m.userData.bwAdded=true;}});
    bwApply(b);}}
  bwInit();
@@ -1671,12 +1671,12 @@ const kuIcs=[]; let kuIcTool=0, kuIcDrag=null, kuIcDown=null;
 function kuIcMake(t,x,z){const g=new THREE.Group();
   const blk=new THREE.Mesh(new THREE.BoxGeometry(0.2,0.09,0.2),felt(t==='e'?0x3f8fd8:0xf2d64b));blk.position.y=0.095;g.add(blk);
   const ic=new THREE.Mesh(new THREE.PlaneGeometry(0.26,0.26),iconMat(t));ic.rotation.x=-Math.PI/2;ic.position.y=0.19;g.add(ic);
-  g.position.set(x,0,z);kuInner2.add(g);const o={type:t,group:g};kuIcs.push(o);return o;}
-function kuIcSave(){try{localStorage.setItem(KU2_ICON_KEY,JSON.stringify(kuIcs.map(o=>[o.type,+o.group.position.x.toFixed(4),+o.group.position.z.toFixed(4)])));}catch(_){}}
+  g.position.set(x,0,z);kuInner2.add(g);const o={type:t,group:g,f:2,t:t,g:g,hid:false};kuIcs.push(o);return o;}
+function kuIcSave(){try{localStorage.setItem(KU2_ICON_KEY,JSON.stringify(kuIcs.map(o=>[o.type,+o.group.position.x.toFixed(4),+o.group.position.z.toFixed(4),o.hid?1:0])));}catch(_){}}
 function kuIcRemove(o){kuInner2.remove(o.group);kuIcs.splice(kuIcs.indexOf(o),1);}
 let kuIcInit=null;try{kuIcInit=JSON.parse(localStorage.getItem(KU2_ICON_KEY)||'null');}catch(e){}
 if(!Array.isArray(kuIcInit))kuIcInit=KU2_ICON_DEF;
-kuIcInit.forEach(([t,x,z])=>kuIcMake(t,x,z));
+kuIcInit.forEach(([t,x,z,h])=>{const o=kuIcMake(t,x,z);if(h){o.hid=true;o.group.visible=false;}});
 {const eo=kuIcs.find(o=>o.type==='e'); if(eo){const EL=addLabel('電梯','room',new THREE.Vector3(),'kuiroom2');EL.obj=eo.group;EL.dy=0.35;EL.kf=1;}}
 // 2F 用 kuIcs 本身；3F 用同順序的 ku3Icons 點選，再對應回 kuIcs
 function kuIcY(){return (kuInner3.visible&&!kuInner2.visible)?kuInner3.position.y:kuInner2.position.y;}
@@ -1708,7 +1708,7 @@ function kuIcBuild(t){const g=new THREE.Group();
   const blk=new THREE.Mesh(new THREE.BoxGeometry(0.2,0.09,0.2),felt(t==='e'?0x3f8fd8:0xf2d64b));blk.position.y=0.095;g.add(blk);
   const ic=new THREE.Mesh(new THREE.PlaneGeometry(0.26,0.26),iconMat(t));ic.rotation.x=-Math.PI/2;ic.position.y=0.19;g.add(ic);return g;}
 function kuSync3Icons(){ku3Icons.forEach(g=>kuInner3.remove(g));
-  ku3Icons=kuIcs.map(o=>{const g=kuIcBuild(o.type);g.position.set(o.group.position.x,0,o.group.position.z);kuInner3.add(g);return g;});}
+  ku3Icons=kuIcs.map(o=>{const g=kuIcBuild(o.type);g.visible=!o.hid;g.position.set(o.group.position.x,0,o.group.position.z);kuInner3.add(g);return g;});}
 function kuSetMode(m){
   kuFloorNow=m; kuWallPt=null;
   // 分層展開（exp）：1F、2F、3F 依高度往上分開同時顯示；單層模式回到各自樓板高度
@@ -1764,6 +1764,54 @@ document.getElementById('kuPosBtn').onclick=()=>{if(bwCur!=='kui'){window.bwIcEx
   });
 })();
 show.admroom1=show.admroom2=show.admroom3=false;
+/* ---- 各樓層設施編輯（參考危險角落的編輯模式）：列出本樓層設施、選取、新增、刪除（隱藏）、還原、拖曳、產生文字 ---- */
+const FC={sel:null,view:[],sig:'',ring:null,ringGeo:new THREE.RingGeometry(0.17,0.24,28),ringMat:new THREE.MeshBasicMaterial({color:0xe8352a,side:THREE.DoubleSide,transparent:true,opacity:0.95,depthWrite:false})};
+const FC_TYPES={teach:['e','s','d','m','f','g'],admin:['e','s'],kui:['e','s']};
+const FC_NAME={kui:'蕙質樓',teach:'教學大樓',admin:'行政大樓'};
+function fcAll(b){return b==='kui'?kuIcs:BW[b].icons;}
+function fcFloor(){if(bwCur==='kui'){return /^[123]$/.test(kuFloorNow)?+kuFloorNow:null;}return bwFloorNow();}
+function fcView(){const b=bwCur,f=fcFloor(),all=fcAll(b).slice();if(b==='kui')return f===1?[]:all;return f?all.filter(o=>o.f===f):all;}
+function fcBuildIcon(t){const g=new THREE.Group();const blk=new THREE.Mesh(new THREE.BoxGeometry(0.2,0.09,0.2),felt(FACCOL[t]));blk.position.y=0.095;g.add(blk);const ic=new THREE.Mesh(new THREE.PlaneGeometry(0.26,0.26),iconMat(t));ic.rotation.x=-Math.PI/2;ic.position.y=0.19;g.add(ic);return g;}
+function fcMakeBW(b,f,t,x,z){const grp=bwGroup(b,f);if(!grp)return null;const g=fcBuildIcon(t);g.position.set(x,0,z);grp.add(g);const o={f,t,g,hid:false};const L=addLabel(BW_ICN[t]||t,'room',new THREE.Vector3(),'bwic_'+b+f);L.obj=g;L.dy=0.35;L.kf=1;o.L=L;BW[b].icons.push(o);return o;}
+function fcSaveBW(b){try{const k=BW[b].key;const v=JSON.parse(localStorage.getItem(k)||'null')||{};v.icons=BW[b].icons.map(o=>[o.f,o.t,+o.g.position.x.toFixed(4),+o.g.position.z.toFixed(4),o.hid?1:0]);localStorage.setItem(k,JSON.stringify(v));}catch(_){}}
+function fcSave(){if(bwCur==='kui'){kuIcSave();if(kuInner3.visible)kuSync3Icons();}else fcSaveBW(bwCur);}
+function fcSetHid(o,v){o.hid=!!v;if(o.g)o.g.visible=!o.hid;fcSave();}
+function fcRing(){if(FC.ring){if(FC.ring.parent)FC.ring.parent.remove(FC.ring);FC.ring=null;}
+  if(FC.sel&&FC.sel.g){const r=new THREE.Mesh(FC.ringGeo,FC.ringMat);r.rotation.x=-Math.PI/2;r.position.y=0.02;FC.sel.g.add(r);FC.ring=r;}}
+function fcRender(){
+  const box=document.getElementById('fcChips');if(!box)return;
+  const b=bwCur,f=fcFloor();FC.view=fcView();
+  const tsel=document.getElementById('fcType');
+  if(tsel&&tsel.dataset.b!==b){tsel.dataset.b=b;tsel.innerHTML=FC_TYPES[b].map(t=>'<option value="'+t+'">'+BW_ICN[t]+'</option>').join('');}
+  const hint=document.getElementById('fcHint');
+  if(hint)hint.textContent=(b==='kui'&&f===1)?'蕙質樓 1F 的電梯、樓梯與廁所請直接拖曳地圖上的圖示調整位置。':(f?'點設施可選取（再點一下取消）；灰色的設施點一下即可還原。選取後可直接拖曳地圖上的圖示。':'目前是外觀或分層展開，下方列出所有樓層的設施；新增設施請先選單一樓層。');
+  box.innerHTML=FC.view.length?FC.view.map((o,i)=>{const n=FC.view.slice(0,i+1).filter(x=>x.t===o.t).length;const name=(f?'':o.f+'F ')+(BW_ICN[o.t]||o.t)+' '+n;return '<button class="fcchip'+(o.hid?' off':'')+(FC.sel===o?' sel':'')+'" data-i="'+i+'" aria-pressed="'+(FC.sel===o)+'">'+name+'</button>';}).join(''):'<span class="fcnone">（此樓層目前沒有設施）</span>';
+  const del=document.getElementById('fcDel');if(del)del.disabled=!FC.sel||!!FC.sel.hid;
+  FC.sig=b+'|'+f;
+}
+function fcInit(){
+  const chips=document.getElementById('fcChips');if(!chips)return;
+  chips.addEventListener('click',e=>{const bt=e.target.closest('[data-i]');if(!bt)return;const o=FC.view[+bt.dataset.i];if(!o)return;
+    if(o.hid){fcSetHid(o,false);FC.sel=o;}else FC.sel=(FC.sel===o?null:o);
+    fcRing();fcRender();});
+  document.getElementById('fcDel').onclick=()=>{if(!FC.sel)return;fcSetHid(FC.sel,true);FC.sel=null;fcRing();fcRender();};
+  document.getElementById('fcAdd').onclick=()=>{
+    const b=bwCur,f=fcFloor();
+    if(b==='kui'&&f===1){kuWallStatus('蕙質樓 1F 的設施請直接拖曳地圖上的圖示');return;}
+    if(!f){kuWallStatus('請先選擇單一樓層再新增設施');return;}
+    const t=document.getElementById('fcType').value;
+    const c=bMeta[b].center;const x=Math.round(c.x*1000)/1000,z=Math.round(c.z*1000)/1000;
+    const o=b==='kui'?kuIcMake(t,x,z):fcMakeBW(b,f,t,x,z);
+    if(!o)return;
+    fcSave();FC.sel=o;fcRing();fcRender();kuWallStatus('已新增'+(BW_ICN[t]||t)+'，可拖曳到正確位置');};
+  document.getElementById('fcExp').onclick=()=>{const out=document.getElementById('kuPosOut');out.style.display='block';
+    out.value=FC_NAME[bwCur]+' 設施 '+JSON.stringify(fcAll(bwCur).map(o=>[o.f,o.t,+o.g.position.x.toFixed(4),+o.g.position.z.toFixed(4),o.hid?1:0]));out.select();};
+  document.querySelectorAll('#bwSel button').forEach(x=>x.addEventListener('click',()=>setTimeout(()=>{FC.sel=null;fcRing();fcRender();},0)));
+  setInterval(()=>{if(FC.sig!==bwCur+'|'+fcFloor()){if(FC.sel&&fcView().indexOf(FC.sel)<0)FC.sel=null;fcRing();fcRender();}},300);
+  fcRender();
+}
+setTimeout(fcInit,0);
+
 let admMode='ext', admNames=true;
 function admSetMode(m){
   admMode=m;
