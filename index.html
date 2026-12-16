@@ -3079,6 +3079,7 @@ const plist=document.getElementById('plist'),plbody=document.getElementById('plb
 {if(!/[?&#]edit/.test(location.search+location.hash))document.getElementById('kuEditOpen').hidden=true; // 一般使用者隱藏編輯入口；編輯請由 edit.html 進入
  const kp=document.getElementById('kpanel'),bo=document.getElementById('kuEditOpen'),kh=document.getElementById('khead');
  bo.addEventListener('click',()=>{kp.hidden=!kp.hidden;bo.setAttribute('aria-pressed',String(!kp.hidden));});
+  if(/[?&#]edit/.test(location.search+location.hash)){setTimeout(()=>{kp.hidden=false;bo.setAttribute('aria-pressed','true');const pw=document.getElementById('fcPw');if(pw&&kp.classList.contains('kp-locked'))pw.focus();},300);} // 編輯頁面：自動開啟設施編輯並直接顯示密碼欄
  document.getElementById('kpClose').onclick=()=>{kp.hidden=true;bo.setAttribute('aria-pressed','false');};
  floatResizable(kp,'campus3d-kpanel-size',260,200);floatCollapsible(kp,document.getElementById('kpMin'),'campus3d-kpanel-min');
  let kst=null;
