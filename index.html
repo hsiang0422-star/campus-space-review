@@ -1577,13 +1577,13 @@ canvas.addEventListener('pointerdown',e=>{
   const o=kuIcPick(e);if(!o)return;
   kuIcDrag=o;controls.enabled=false;e.stopImmediatePropagation();e.preventDefault();try{canvas.setPointerCapture(e.pointerId);}catch(_){}
 },true);
-canvas.addEventListener('pointermove',e=>{if(!kuIcDrag)return;const p=kuIcPlanePt(e,KU2_Y+0.05);if(p){kuIcDrag.group.position.x=p.x;kuIcDrag.group.position.z=p.z;}e.stopImmediatePropagation();},true);
+canvas.addEventListener('pointermove',e=>{if(!kuIcDrag)return;const p=kuIcPlanePt(e,kuInner2.position.y+0.05);if(p){kuIcDrag.group.position.x=p.x;kuIcDrag.group.position.z=p.z;}e.stopImmediatePropagation();},true);
 canvas.addEventListener('pointerup',e=>{
   if(kuIcDrag){kuIcDrag=null;controls.enabled=true;e.stopImmediatePropagation();kuIcSave();return;}
   const t=KU_IC_TOOLS[kuIcTool][1];
   if(t===null||!kuIcDown||kuWallEdit||!kuInner2.visible||Math.hypot(e.clientX-kuIcDown[0],e.clientY-kuIcDown[1])>6)return;
   if(t==='del'){const o=kuIcPick(e);if(o){kuIcRemove(o);kuIcSave();kuWallStatus('已刪除圖示');}else kuWallStatus('沒有點到圖示');return;}
-  const p=kuIcPlanePt(e,KU2_Y+0.05);if(!p)return;
+  const p=kuIcPlanePt(e,kuInner2.position.y+0.05);if(!p)return;
   kuIcMake(t,Math.round(p.x*1000)/1000,Math.round(p.z*1000)/1000);kuIcSave();kuWallStatus('已新增'+(t==='e'?'電梯':'樓梯'));
 },true);
 // 顯示 2F 圖示座標（方便核對）
