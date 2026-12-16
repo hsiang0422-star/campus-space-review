@@ -383,7 +383,7 @@ body.view-danger header{display:none!important}
       <div class="phead dhead" id="qhead" title="拖曳移動，雙擊回到原位"><span class="grip" aria-hidden="true"></span>校園危險地點測驗・拖曳移動<button class="collapse" id="qMin">收合</button><button class="collapse" id="qClose">關閉</button></div>
       <div class="plbody" id="qbody"></div>
     </aside>
-<aside class="plist" id="kpanel" hidden aria-label="設施編輯" style="left:330px;top:60px;right:auto;width:320px"><div class="phead dhead" id="khead" title="拖曳移動，雙擊回到原位"><span class="grip" aria-hidden="true"></span>設施編輯・拖曳移動<button class="collapse" id="kpMin">收合</button><button class="collapse" id="kpClose">關閉</button></div><div class="plbody"><div class="aseg" id="bwSel"><button data-b="kui" aria-pressed="true">蕙質樓</button><button data-b="teach" aria-pressed="false">教學大樓</button><button data-b="admin" aria-pressed="false">行政大樓</button></div><div class="accedit" id="fcBox" style="margin-top:6px"><h4 style="margin:0 0 4px">本樓層設施</h4><p id="fcHint" style="font-size:12px;margin:0 0 6px"></p><div id="fcChips" class="fcwrap"></div><div class="aseg" style="margin-top:6px"><select id="fcType"></select><button id="fcAdd">＋ 新增設施</button><button id="fcDel" disabled>刪除選取的設施</button></div><div class="aseg" style="margin-top:6px"><button id="fcExp">產生設施文字</button></div></div><style>.fcwrap{display:flex;flex-wrap:wrap;gap:4px}.fcchip{padding:4px 9px;border-radius:12px;border:1px solid #bda98a;background:#fffaf0;color:#3d3125;font-size:13px;cursor:pointer}.fcchip.off{background:#ddd;color:#888;text-decoration:line-through}.fcchip.sel{outline:2px solid #e8352a;outline-offset:1px}.fcnone{font-size:12px;opacity:.7}</style><div class="aseg" style="margin-top:6px"><button id="kuElevReset">重設電梯與樓梯位置</button><button id="kuPosBtn">產生目前位置文字</button></div>
+<aside class="plist" id="kpanel" hidden aria-label="設施編輯" style="left:330px;top:60px;right:auto;width:320px"><div class="phead dhead" id="khead" title="拖曳移動，雙擊回到原位"><span class="grip" aria-hidden="true"></span>設施編輯・拖曳移動<button class="collapse" id="kpMin">收合</button><button class="collapse" id="kpClose">關閉</button></div><div class="plbody"><div class="aseg" id="bwSel"><button data-b="kui" aria-pressed="true">蕙質樓</button><button data-b="teach" aria-pressed="false">教學大樓</button><button data-b="admin" aria-pressed="false">行政大樓</button></div><div class="aseg" id="fcLock" style="margin-top:6px"><input type="password" id="fcPw" placeholder="編輯密碼" style="width:120px"><button id="fcUnlock">解鎖編輯</button><button id="fcLockBtn" hidden>上鎖</button><span id="fcLockMsg" style="font-size:12px"></span></div><div class="accedit" id="fcBox" style="margin-top:6px"><h4 style="margin:0 0 4px">本樓層設施</h4><p id="fcHint" style="font-size:12px;margin:0 0 6px"></p><div id="fcChips" class="fcwrap"></div><div class="aseg" style="margin-top:6px"><select id="fcType"></select><button id="fcAdd">＋ 新增設施</button><button id="fcDel" disabled>刪除選取的設施</button></div><div class="aseg" style="margin-top:6px"><button id="fcExp">產生設施文字</button></div></div><style>.kp-locked .plbody > *:not(#bwSel):not(#fcLock){display:none !important}.fcwrap{display:flex;flex-wrap:wrap;gap:4px}.fcchip{padding:4px 9px;border-radius:12px;border:1px solid #bda98a;background:#fffaf0;color:#3d3125;font-size:13px;cursor:pointer}.fcchip.off{background:#ddd;color:#888;text-decoration:line-through}.fcchip.sel{outline:2px solid #e8352a;outline-offset:1px}.fcnone{font-size:12px;opacity:.7}</style><div class="aseg" style="margin-top:6px"><button id="kuElevReset">重設電梯與樓梯位置</button><button id="kuPosBtn">產生目前位置文字</button></div>
         <textarea id="kuPosOut" rows="3" readonly style="display:none;width:100%;margin-top:6px;font-size:12px"></textarea>
         <div class="aseg" style="margin-top:6px"><button id="kuWallEd" aria-pressed="false">隔間編輯：關</button><button id="kuWallTool">工具：移除／恢復牆</button><button id="kuWallExp">產生隔間文字</button><button id="kuWallRst">重設隔間</button><button id="kuIcTool">圖示工具：拖曳移動</button><button id="kuLblEd" aria-pressed="false">空間文字：固定</button><button id="kuLblExp">產生空間文字位置</button></div>
         <div style="font-size:12px;margin-top:4px"><span id="kuWallMsg"></span></div></div></aside>
@@ -1811,6 +1811,37 @@ function fcInit(){
   setInterval(()=>{if(FC.sig!==bwCur+'|'+fcFloor()){if(FC.sel&&fcView().indexOf(FC.sel)<0)FC.sel=null;fcRing();fcRender();}},300);
   fcRender();
 }
+/* ---- 設施編輯密碼（共用密碼，頁面只存 SHA-256 雜湊值）---- */
+const FC_HASH='0e7d59173eb6c6cc5b4fb0f9bcf1e4c07ce630a0875c534062475336371fae52';
+let FC_OK=false;try{FC_OK=sessionStorage.getItem('campus3d-edit-ok')===FC_HASH;}catch(_){}
+function fcLockUI(){const kp=document.getElementById('kpanel');if(kp)kp.classList.toggle('kp-locked',!FC_OK);
+  const u=document.getElementById('fcUnlock'),l=document.getElementById('fcLockBtn');if(u)u.hidden=FC_OK;if(l)l.hidden=!FC_OK;}
+function fcMsg(t){const m=document.getElementById('fcLockMsg');if(m)m.textContent=t;}
+async function fcSha(s){const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode('campus3d-edit:'+s));return [...new Uint8Array(h)].map(b=>b.toString(16).padStart(2,'0')).join('');}
+async function fcUnlock(){
+  if(FC_HASH==='__HASH__'){fcMsg('尚未設定編輯密碼');return;}
+  const pw=document.getElementById('fcPw').value;if(!pw){fcMsg('請輸入密碼');return;}
+  if(await fcSha(pw)===FC_HASH){FC_OK=true;try{sessionStorage.setItem('campus3d-edit-ok',FC_HASH);}catch(_){}
+    document.getElementById('fcPw').value='';fcMsg('已解鎖');fcLockUI();}
+  else fcMsg('密碼不正確');}
+function fcLock(){FC_OK=false;try{sessionStorage.removeItem('campus3d-edit-ok');}catch(_){}fcMsg('已上鎖');fcLockUI();}
+// 未解鎖時，3D 中的設施圖示不能拖曳或點選（在 window 捕捉階段攔截，早於地圖自己的事件）
+window.addEventListener('pointerdown',e=>{
+  if(FC_OK||e.target!==canvas)return;
+  const list=[];
+  kuIcs.forEach(o=>{if(o.g)list.push(o.g);});ku3Icons.forEach(g=>list.push(g));
+  BW.teach.icons.forEach(o=>list.push(o.g));BW.admin.icons.forEach(o=>list.push(o.g));
+  kuWcs.forEach(w=>list.push(w.group));list.push(kuElev,kuElevIcon);
+  kuStairs.forEach(g=>{if(g.icon)list.push(g.icon);});
+  if(kuSetRay(e).intersectObjects(list,true).length){e.stopImmediatePropagation();e.preventDefault();fcMsg('請先解鎖編輯才能移動設施');}
+},true);
+setTimeout(()=>{
+  document.getElementById('fcUnlock').onclick=fcUnlock;
+  document.getElementById('fcLockBtn').onclick=fcLock;
+  document.getElementById('fcPw').addEventListener('keydown',e=>{if(e.key==='Enter')fcUnlock();});
+  fcLockUI();
+},0);
+
 setTimeout(fcInit,0);
 
 let admMode='ext', admNames=true;
