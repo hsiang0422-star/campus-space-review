@@ -1345,7 +1345,7 @@ const KU_S=2.45/970, KU_X0=10.825, KU_Z0=3.75, KU_PX=550, KU_PY=540, KU_H=0.88, 
 const kuPw=(px,py)=>P(KU_X0+(px-KU_PX)*KU_S, KU_Z0+(py-KU_PY)*KU_S); // 平面圖依原圖方向（未旋轉）
 const kuRect=r=>{const[a,b]=kuPw(r[0],r[1]),[c,d]=kuPw(r[2],r[3]);return{x0:Math.min(a,c),x1:Math.max(a,c),z0:Math.min(b,d),z1:Math.max(b,d)};};
 const KU_RT={off:0xb9a7e0,util:0xd9d4c8,wc:0x5fb3e6,st:0xf0c58a,el:0x9fd3c7,hall:0xece8df};
-const KU_PLAN={foot:[[65,30,1035,1047],[150,1047,950,1200],[376,1200,658,1310]],rooms:[
+const KU_PLAN={foot:[[65,30,1035,1047],[150,1047,950,1200]],rooms:[
   [65,30,400,435,"off","102"],[700,30,1035,435,"off","103"],[400,30,700,288,"util","儲藏室"],
   [65,435,222,540,"wc","WC"],[65,540,222,648,"wc","WC"],[878,435,1035,540,"wc","WC"],[878,540,1035,648,"wc","WC"],
   [65,648,400,1047,"off","101"],[700,648,1035,1047,"util","體育器材室"],
