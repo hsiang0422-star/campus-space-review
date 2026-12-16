@@ -406,7 +406,7 @@ body.view-danger header{display:none!important}
       <div>
         <h2>蕙質樓樓層</h2>
         <div class="aseg" id="kseg"><button data-m="ext" aria-pressed="true">外觀</button><button data-m="1" aria-pressed="false">1F 3D</button><button data-ov="floorplans/kui-1f.html" aria-haspopup="dialog" aria-controls="ovLayer">1F 平面圖</button></div>
-        <div class="aseg" style="margin-top:6px"><button id="kuElevReset">重設電梯位置</button></div>
+        <div class="aseg" style="margin-top:6px"><button id="kuElevReset">重設電梯與樓梯位置</button></div>
         </div>
       <div class="info" id="info">
         <p>選樓層看教室配置，點任一間教室可看名稱與面積。</p>
@@ -1387,7 +1387,26 @@ const kuDragEnd=e=>{if(!kuDrag)return;kuDrag=false;controls.enabled=true;e.stopI
 canvas.addEventListener('pointerup',kuDragEnd,true);
 canvas.addEventListener('pointercancel',kuDragEnd,true);
 const kuElevReset=document.getElementById('kuElevReset');
-if(kuElevReset)kuElevReset.onclick=()=>{kuElevSet(...KU_ELEV_DEF);try{localStorage.removeItem(KU_ELEV_KEY);}catch(_){}};
+if(kuElevReset)kuElevReset.onclick=()=>{kuElevSet(...KU_ELEV_DEF);try{localStorage.removeItem(KU_ELEV_KEY);}catch(_){}kuStairReset();};
+// 蕙質樓樓梯圖示（黃色）：可拖曳調整，位置存在這台裝置（與電梯共用「重設」按鈕）
+const KU_STAIR_KEY='campus3d-kui-stairs';
+const kuStairMap={};
+facGroup.children.forEach(o=>{if(o.userData&&o.userData.kind==='f'&&o.userData.bid==='kui'&&o.userData.t==='s'){const k=o.position.x.toFixed(4)+','+o.position.z.toFixed(4);(kuStairMap[k]=kuStairMap[k]||[]).push(o);}});
+const kuStairs=Object.values(kuStairMap).map(meshes=>{meshes.forEach(m=>{m.userData.bx=m.position.x;m.userData.bz=m.position.z;});
+  return {meshes,icon:meshes.find(m=>m.geometry&&m.geometry.type==='PlaneGeometry')||meshes[0],dx:0,dz:0};});
+function kuStairApply(g,dx,dz){g.dx=dx;g.dz=dz;g.meshes.forEach(m=>{m.position.x=m.userData.bx+dx;m.position.z=m.userData.bz+dz;});}
+function kuStairSave(){try{localStorage.setItem(KU_STAIR_KEY,JSON.stringify(kuStairs.map(g=>[g.dx,g.dz])));}catch(_){}}
+function kuStairReset(){kuStairs.forEach(g=>kuStairApply(g,0,0));try{localStorage.removeItem(KU_STAIR_KEY);}catch(_){}}
+try{const v=JSON.parse(localStorage.getItem(KU_STAIR_KEY)||'null');if(Array.isArray(v)&&v.length===kuStairs.length)v.forEach((d,i)=>{if(Array.isArray(d)&&d.length===2&&d.every(Number.isFinite))kuStairApply(kuStairs[i],d[0],d[1]);});}catch(e){}
+let kuStairDrag=-1;
+const kuStairPlane=new THREE.Plane(new THREE.Vector3(0,1,0),-(bMeta.kui.top+0.1));
+const kuStairPick=e=>{const hits=kuSetRay(e).intersectObjects(kuStairs.flatMap(g=>g.meshes),false);if(!hits.length)return -1;return kuStairs.findIndex(g=>g.meshes.includes(hits[0].object));};
+canvas.addEventListener('pointerdown',e=>{if(kuDrag)return;const i=kuStairPick(e);if(i<0)return;kuStairDrag=i;controls.enabled=false;e.stopImmediatePropagation();e.preventDefault();try{canvas.setPointerCapture(e.pointerId);}catch(_){}},true);
+canvas.addEventListener('pointermove',e=>{if(kuStairDrag<0)return;const p=new THREE.Vector3();const g=kuStairs[kuStairDrag];
+  if(kuSetRay(e).ray.intersectPlane(kuStairPlane,p))kuStairApply(g,p.x-g.icon.userData.bx,p.z-g.icon.userData.bz);e.stopImmediatePropagation();},true);
+const kuStairEnd=e=>{if(kuStairDrag<0)return;kuStairDrag=-1;controls.enabled=true;e.stopImmediatePropagation();kuStairSave();};
+canvas.addEventListener('pointerup',kuStairEnd,true);
+canvas.addEventListener('pointercancel',kuStairEnd,true);
 function kuSetMode(m){
   kuShell.visible=(m==='ext'); kuInner.visible=(m!=='ext'); show.kuiroom1=(m==='1');
   scene.traverse(o=>{if(o.userData&&o.userData.kind==='b'&&o.userData.id==='kui'&&!o.userData.ku)o.visible=false;});
