@@ -405,7 +405,7 @@ body.view-danger header{display:none!important}
         </div>
       <div>
         <h2>蕙質樓樓層</h2>
-        <div class="aseg" id="kseg"><button data-ov="floorplans/kui-1f.html" aria-haspopup="dialog" aria-controls="ovLayer">1F 平面圖</button></div>
+        <div class="aseg" id="kseg"><button data-m="ext" aria-pressed="true">外觀</button><button data-m="1" aria-pressed="false">1F 3D</button><button data-ov="floorplans/kui-1f.html" aria-haspopup="dialog" aria-controls="ovLayer">1F 平面圖</button></div>
         </div>
       <div class="info" id="info">
         <p>選樓層看教室配置，點任一間教室可看名稱與面積。</p>
@@ -1337,6 +1337,48 @@ Object.entries(ADMIN_PLAN).forEach(([fk,D])=>{
   });
   admObjs[f]={grp,shell,inner};
 });
+
+// ---------- 蕙質樓 1F 3D 模型（依平面圖比例；像素座標取自 floorplans/kui-1f.png，1085×1501）----------
+const KU_S=2.45/970, KU_X0=10.825, KU_Z0=3.75, KU_PX=550, KU_PY=540, KU_H=0.88, KU_WH=0.2, KU_WT=0.022;
+const kuPw=(px,py)=>P(KU_X0+(px-KU_PX)*KU_S, KU_Z0+(py-KU_PY)*KU_S);
+const kuRect=r=>{const[a,b]=kuPw(r[0],r[1]),[c,d]=kuPw(r[2],r[3]);return{x0:Math.min(a,c),x1:Math.max(a,c),z0:Math.min(b,d),z1:Math.max(b,d)};};
+const KU_RT={off:0xb9a7e0,util:0xd9d4c8,wc:0x5fb3e6,st:0xf0c58a,el:0x9fd3c7,hall:0xece8df};
+const KU_PLAN={foot:[[65,30,1035,1047],[150,1047,950,1200],[376,1200,658,1310]],rooms:[
+  [65,30,400,435,"off","102"],[700,30,1035,435,"off","103"],[400,30,700,288,"util","儲藏室"],
+  [65,435,222,540,"wc","WC"],[65,540,222,648,"wc","WC"],[878,435,1035,540,"wc","WC"],[878,540,1035,648,"wc","WC"],
+  [65,648,400,1047,"off","101"],[700,648,1035,1047,"util","體育器材室"],
+  [400,288,700,1047,"hall","（未標示）"],[400,1047,700,1200,"hall","（未標示）"],
+  [495,288,608,540,"st","樓梯"],[235,1047,400,1200,"st","樓梯"],[700,1047,865,1200,"st","樓梯"],
+  [150,1047,235,1200,"st","樓梯"],[865,1047,950,1200,"st","樓梯"],
+  [320,1200,376,1282,"el","電梯"],[730,1200,853,1272,"util","滑台"]]};
+const kuGroup=new THREE.Group(); scene.add(kuGroup);
+const kuShell=new THREE.Group(), kuInner=new THREE.Group(); kuGroup.add(kuShell); kuGroup.add(kuInner);
+KU_PLAN.foot.forEach(r=>{const w=kuRect(r),cx=(w.x0+w.x1)/2,cz=(w.z0+w.z1)/2,W=w.x1-w.x0,Dd=w.z1-w.z0;
+  const m=new THREE.Mesh(new THREE.BoxGeometry(W,KU_H,Dd),admTileMat(W,KU_H));m.position.set(cx,KU_H/2,cz);
+  m.userData={kind:'b',id:'kui',ku:true};kuShell.add(m);pickables.push(m);
+  const sl=new THREE.Mesh(new THREE.BoxGeometry(W,0.05,Dd),slabMat);sl.position.set(cx,0.025,cz);kuInner.add(sl);});
+KU_PLAN.rooms.forEach(r=>{const w=kuRect(r),cx=(w.x0+w.x1)/2,cz=(w.z0+w.z1)/2,W=w.x1-w.x0,Dd=w.z1-w.z0,t=r[4];
+  const col=KU_RT[t]||0xd9d4c8;
+  const fl=new THREE.Mesh(new THREE.BoxGeometry(Math.max(0.03,W-0.01),0.016,Math.max(0.03,Dd-0.01)),felt(col));
+  fl.position.set(cx,0.058,cz);fl.userData={kind:'kuroom',base:col};kuInner.add(fl);
+  [[w.x0,w.z0,w.x1,w.z0],[w.x0,w.z1,w.x1,w.z1],[w.x0,w.z0,w.x0,w.z1],[w.x1,w.z0,w.x1,w.z1]].forEach(([a,b,c,d])=>{
+    const horiz=(b===d),L=horiz?Math.abs(c-a):Math.abs(d-b);
+    const wm=new THREE.Mesh(new THREE.BoxGeometry(horiz?L:KU_WT,KU_WH,horiz?KU_WT:L),shellMat);
+    wm.position.set((a+c)/2,0.05+KU_WH/2,(b+d)/2);kuInner.add(wm);});
+  if(!r[5].startsWith('（未標示')&&t!=='st'&&t!=='hall'){const L=addLabel(r[5],'room',new THREE.Vector3(),'kuiroom1');L.obj=fl;L.dy=0.32;}
+});
+show.kuiroom1=false;
+function kuSetMode(m){
+  kuShell.visible=(m==='ext'); kuInner.visible=(m!=='ext'); show.kuiroom1=(m==='1');
+  scene.traverse(o=>{if(o.userData&&o.userData.kind==='b'&&o.userData.id==='kui'&&!o.userData.ku)o.visible=false;});
+  document.querySelectorAll('#kseg button[data-m]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));
+  if(m==='ext')return;
+  const[ca,cb]=kuPw(KU_PX,KU_PY);const tgt=new THREE.Vector3(ca,0.3,cb);
+  const dir=camera.position.clone().sub(controls.target);dir.y=0;dir.normalize();
+  flyTo(tgt.clone().add(dir.multiplyScalar(4.2)).setY(5.2),tgt,reduce?1:900);
+}
+document.querySelectorAll('#kseg button[data-m]').forEach(b=>b.addEventListener('click',()=>kuSetMode(b.dataset.m)));
+kuSetMode('ext');
 
 // east side facade (from the side photo): brick floor bands, glazed upper floors, ground arcade columns, AC units, brick planter wall
 (function(){
