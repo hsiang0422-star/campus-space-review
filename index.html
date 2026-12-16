@@ -1448,11 +1448,11 @@ const kuRect2=r=>{const[a,b]=kuPw2(r[0],r[1]),[c,d]=kuPw2(r[2],r[3]);return{x0:M
 const KU2_PLAN={foot:[[52,44,1023,1060],[139,1060,937,1210],[288,1210,712,1320]],rooms:[
   [52,44,389,445,"off",""],[389,44,688,1060,"hall",""],[688,44,1023,445,"off",""],
   [52,445,210,552,"wc","WC"],[52,552,210,659,"wc","WC"],[864,445,1023,552,"wc","WC"],[864,552,1023,659,"wc","WC"],
-  [483,287,596,552,"wc","WC"],
+  [483,287,596,552,"wc",""],
   [210,445,389,552,"off","203"],[210,552,389,659,"off","202"],[688,552,864,659,"off","縫紉教室"],
   [688,659,1023,1060,"off",""],[52,659,389,1060,"off",""],
   [223,1060,389,1210,"st","樓梯"],[688,1060,855,1210,"st","樓梯"],
-  [483,658,596,786,"el","電梯"]]};
+  [483,658,596,786,"el",""]]};
 const kuInner2=new THREE.Group(); kuInner2.position.y=KU2_Y; kuGroup.add(kuInner2); kuInner2.visible=false;
 KU2_PLAN.foot.forEach(r=>{const w=kuRect2(r),cx=(w.x0+w.x1)/2,cz=(w.z0+w.z1)/2,W=w.x1-w.x0,Dd=w.z1-w.z0;
   const sl=new THREE.Mesh(new THREE.BoxGeometry(W,0.05,Dd),slabMat);sl.position.set(cx,0.025,cz);kuInner2.add(sl);});
@@ -1466,8 +1466,8 @@ KU2_PLAN.rooms.forEach(r=>{const w=kuRect2(r),cx=(w.x0+w.x1)/2,cz=(w.z0+w.z1)/2,
 });
 show.kuiroom2=false;
 // ---- 隔間編輯（蕙質樓 1F／2F）----
-const KU_WALL_KEY='campus3d-kui-walls-v4';
-const KU_WALL_DEF={removed:["1|-1.165,-2.583|-1.379,-2.583","1|-1.379,-2.583|-1.796,-2.583","1|-1.796,-2.583|-2.554,-2.583","1|-2.554,-2.583|-2.971,-2.583","1|-2.554,-2.583|-2.554,-2.969","1|-2.971,-2.583|-2.971,-2.969","1|-1.796,-2.583|-1.796,-2.969","1|-1.443,-2.599|-1.531,-2.599","1|-1.379,-2.583|-1.379,-2.969","1|-1.165,-2.583|-1.165,-2.969","1|-1.208,-2.785|-1.208,-2.935","1|-1.318,-2.674|-1.443,-2.674","2|-1.349,-4.255|-1.794,-4.255","2|-2.549,-4.255|-3.001,-4.255","2|-1.372,-2.593|-1.372,-2.972","2|-1.372,-2.593|-1.794,-2.593","2|-1.794,-2.593|-1.794,-2.972","2|-2.549,-2.593|-2.549,-2.972","2|-2.549,-2.593|-2.968,-2.593","2|-2.968,-2.593|-2.968,-2.972","2|-2.026,-4.255|-2.311,-4.255","2|-2.026,-3.987|-2.311,-3.987"],added:[[1,-1.318,-2.674,-1.443,-2.674],[1,-1.443,-2.599,-1.531,-2.599],[1,-1.208,-2.935,-1.208,-2.785],[1,-3.402,-3.342,-2.585,-3.342],[1,-1.826,-3.33,-0.944,-3.33],[2,-2.311,-4.255,-2.218,-4.255],[2,-2.119,-4.255,-2.026,-4.255],[2,-2.311,-3.987,-2.218,-3.987],[2,-2.119,-3.987,-2.026,-3.987]]}; // 所有人共用的預設隔間（工程師寫入）
+const KU_WALL_KEY='campus3d-kui-walls-v5';
+const KU_WALL_DEF={removed:["1|-1.165,-2.583|-1.379,-2.583","1|-1.379,-2.583|-1.796,-2.583","1|-1.796,-2.583|-2.554,-2.583","1|-2.554,-2.583|-2.971,-2.583","1|-2.554,-2.583|-2.554,-2.969","1|-2.971,-2.583|-2.971,-2.969","1|-1.796,-2.583|-1.796,-2.969","1|-1.443,-2.599|-1.531,-2.599","1|-1.379,-2.583|-1.379,-2.969","1|-1.165,-2.583|-1.165,-2.969","1|-1.208,-2.785|-1.208,-2.935","1|-1.318,-2.674|-1.443,-2.674","2|-1.349,-4.255|-1.794,-4.255","2|-2.549,-4.255|-3.001,-4.255","2|-1.372,-2.593|-1.372,-2.972","2|-1.372,-2.593|-1.794,-2.593","2|-1.794,-2.593|-1.794,-2.972","2|-2.549,-2.593|-2.549,-2.972","2|-2.549,-2.593|-2.968,-2.593","2|-2.968,-2.593|-2.968,-2.972","2|-2.026,-4.255|-2.311,-4.255","2|-2.026,-3.987|-2.311,-3.987"],added:[[1,-1.318,-2.674,-1.443,-2.674],[1,-1.443,-2.599,-1.531,-2.599],[1,-1.208,-2.935,-1.208,-2.785],[1,-3.402,-3.342,-2.585,-3.342],[1,-1.826,-3.33,-0.944,-3.33],[2,-2.311,-4.255,-2.311,-3.987],[2,-2.026,-4.255,-2.026,-3.987]]}; // 所有人共用的預設隔間（工程師寫入）
 let kuWallEdit=false, kuWallTool='remove', kuWallPt=null, kuWallDown=null, kuFloorNow='ext';
 const kuWallSt={removed:new Set(KU_WALL_DEF.removed),added:KU_WALL_DEF.added.map(a=>a.slice())};
 try{const v=JSON.parse(localStorage.getItem(KU_WALL_KEY)||'null');if(v&&Array.isArray(v.removed)&&Array.isArray(v.added)){kuWallSt.removed=new Set(v.removed);kuWallSt.added=v.added;}}catch(e){}
@@ -1520,6 +1520,7 @@ function kuIcRemove(o){kuInner2.remove(o.group);kuIcs.splice(kuIcs.indexOf(o),1)
 let kuIcInit=null;try{kuIcInit=JSON.parse(localStorage.getItem(KU2_ICON_KEY)||'null');}catch(e){}
 if(!Array.isArray(kuIcInit))kuIcInit=KU2_ICON_DEF;
 kuIcInit.forEach(([t,x,z])=>kuIcMake(t,x,z));
+{const eo=kuIcs.find(o=>o.type==='e'); if(eo){const EL=addLabel('電梯','room',new THREE.Vector3(),'kuiroom2');EL.obj=eo.group;EL.dy=0.35;EL.kf=1;}}
 function kuIcPick(e){if(!kuInner2.visible)return null;const hits=kuSetRay(e).intersectObjects(kuIcs.map(o=>o.group),true);if(!hits.length)return null;let ob=hits[0].object;while(ob&&!kuIcs.some(o=>o.group===ob))ob=ob.parent;return kuIcs.find(o=>o.group===ob)||null;}
 function kuIcPlanePt(e,y){const p=new THREE.Vector3();return kuSetRay(e).ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,1,0),-y),p)?p:null;}
 canvas.addEventListener('pointerdown',e=>{
