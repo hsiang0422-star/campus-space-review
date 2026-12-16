@@ -383,6 +383,10 @@ body.view-danger header{display:none!important}
       <div class="phead dhead" id="qhead" title="拖曳移動，雙擊回到原位"><span class="grip" aria-hidden="true"></span>校園危險地點測驗・拖曳移動<button class="collapse" id="qMin">收合</button><button class="collapse" id="qClose">關閉</button></div>
       <div class="plbody" id="qbody"></div>
     </aside>
+<aside class="plist" id="kpanel" hidden aria-label="設施編輯" style="left:330px;top:60px;right:auto;width:320px"><div class="phead dhead" id="khead" title="拖曳移動，雙擊回到原位"><span class="grip" aria-hidden="true"></span>設施編輯・拖曳移動<button class="collapse" id="kpMin">收合</button><button class="collapse" id="kpClose">關閉</button></div><div class="plbody"><div class="aseg" style="margin-top:6px"><button id="kuElevReset">重設電梯與樓梯位置</button><button id="kuPosBtn">產生目前位置文字</button></div>
+        <textarea id="kuPosOut" rows="3" readonly style="display:none;width:100%;margin-top:6px;font-size:12px"></textarea>
+        <div class="aseg" style="margin-top:6px"><button id="kuWallEd" aria-pressed="false">隔間編輯：關</button><button id="kuWallTool">工具：移除／恢復牆</button><button id="kuWallExp">產生隔間文字</button><button id="kuWallRst">重設隔間</button><button id="kuIcTool">圖示工具：拖曳移動</button><button id="kuLblEd" aria-pressed="false">空間文字：固定</button><button id="kuLblExp">產生空間文字位置</button></div>
+        <div style="font-size:12px;margin-top:4px"><span id="kuWallMsg"></span></div></div></aside>
     <aside class="panel" id="panel">
       <div class="phead" id="phead" title="拖曳移動，雙擊回到原位"><span class="grip" aria-hidden="true"></span>樓層清單・拖曳移動<button class="collapse" id="bMin">收合</button></div>
       <div class="pbody">
@@ -406,10 +410,7 @@ body.view-danger header{display:none!important}
       <div>
         <h2>蕙質樓樓層</h2>
         <div class="aseg" id="kseg"><button data-m="ext" aria-pressed="true">外觀</button><button data-m="1" aria-pressed="false">1F 3D</button><button data-m="2" aria-pressed="false">2F 3D</button><button data-m="3" aria-pressed="false">3F 3D</button><button data-m="exp" aria-pressed="false">分層展開</button></div>
-        <div class="aseg" style="margin-top:6px"><button id="kuElevReset">重設電梯與樓梯位置</button><button id="kuPosBtn">產生目前位置文字</button></div>
-        <textarea id="kuPosOut" rows="3" readonly style="display:none;width:100%;margin-top:6px;font-size:12px"></textarea>
-        <div class="aseg" style="margin-top:6px"><button id="kuWallEd" aria-pressed="false">隔間編輯：關</button><button id="kuWallTool">工具：移除／恢復牆</button><button id="kuWallExp">產生隔間文字</button><button id="kuWallRst">重設隔間</button><button id="kuIcTool">圖示工具：拖曳移動</button><button id="kuLblEd" aria-pressed="false">空間文字：固定</button><button id="kuLblExp">產生空間文字位置</button></div>
-        <div style="font-size:12px;margin-top:4px"><span id="kuWallMsg"></span></div>
+        <div class="aseg" style="margin-top:6px"><button id="kuEditOpen" aria-pressed="false" aria-controls="kpanel">設施編輯</button></div>
         </div>
       <div class="info" id="info">
         <p>選樓層看教室配置，點任一間教室可看名稱與面積。</p>
@@ -2836,7 +2837,7 @@ let accPulse=()=>{};
  new MutationObserver(()=>{lg.hidden=acclist.hidden;}).observe(acclist,{attributes:true,attributeFilter:['hidden']});
 }
 /* ---------- 浮動清單：點選（或拖曳）的清單移到最上層 ---------- */
-{let topZ=60;const PANELS='#ctrl,#panel,#apanel,#dpanel,#plist,#acclist,#acclegend,#editpanel,#qpanel,#blist';
+{let topZ=60;const PANELS='#ctrl,#panel,#apanel,#dpanel,#plist,#acclist,#acclegend,#editpanel,#qpanel,#kpanel,#blist';
  const front=e=>{const p=e.target&&e.target.closest&&e.target.closest(PANELS);if(p&&+p.style.zIndex!==topZ)p.style.zIndex=++topZ;};
  document.addEventListener('pointerdown',front,true);document.addEventListener('focusin',front,true);}
 function accShow(u){const el=document.getElementById('accsel');el.hidden=false;el.textContent=ACC_NAME[u.t]+'・位置：'+(u.where||'戶外');if(acclist.classList.contains('fmin'))document.getElementById('accMin').click();}
@@ -2887,7 +2888,16 @@ const plist=document.getElementById('plist'),plbody=document.getElementById('plb
  plbody.addEventListener('click',e=>{const b=e.target.closest('.plitem');if(b)showPoint(+b.dataset.n);});
  document.getElementById('plClose').onclick=()=>{plist.hidden=true;};
 }
-floatResizable(plist,'campus3d-plist-size',240,160);floatCollapsible(plist,document.getElementById('plMin'),'campus3d-plist-min');
+{const kp=document.getElementById('kpanel'),bo=document.getElementById('kuEditOpen'),kh=document.getElementById('khead');
+ bo.addEventListener('click',()=>{kp.hidden=!kp.hidden;bo.setAttribute('aria-pressed',String(!kp.hidden));});
+ document.getElementById('kpClose').onclick=()=>{kp.hidden=true;bo.setAttribute('aria-pressed','false');};
+ floatResizable(kp,'campus3d-kpanel-size',260,200);floatCollapsible(kp,document.getElementById('kpMin'),'campus3d-kpanel-min');
+ let kst=null;
+ kh.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;const a=kp.getBoundingClientRect(),b=kp.parentElement.getBoundingClientRect();kst={sx:e.clientX,sy:e.clientY,x:a.left-b.left,y:a.top-b.top};kh.setPointerCapture(e.pointerId);kp.classList.add('dragging');e.preventDefault();});
+ kh.addEventListener('pointermove',e=>{if(!kst)return;const pw=kp.parentElement.clientWidth,ph=kp.parentElement.clientHeight;const x=Math.max(0,Math.min(kst.x+e.clientX-kst.sx,pw-kp.offsetWidth)),y=Math.max(0,Math.min(kst.y+e.clientY-kst.sy,ph-kp.offsetHeight));Object.assign(kp.style,{left:x+'px',top:y+'px',right:'auto',bottom:'auto'});});
+ const kend=()=>{kst=null;kp.classList.remove('dragging');};kh.addEventListener('pointerup',kend);kh.addEventListener('pointercancel',kend);
+ kh.addEventListener('dblclick',e=>{if(e.target.closest('button'))return;Object.assign(kp.style,{left:'330px',top:'60px',right:'auto',bottom:''});});
+}floatResizable(plist,'campus3d-plist-size',240,160);floatCollapsible(plist,document.getElementById('plMin'),'campus3d-plist-min');
 floatResizable(dpanel,'campus3d-dpanel-size',240,160);floatCollapsible(dpanel,document.getElementById('dMin'),'campus3d-dpanel-min');
 floatResizable(document.getElementById('ctrl'),'campus3d-ctrl-size',180,160);
 {const KEY='campus3d-plist',stage=plist.parentElement;let st=null;
