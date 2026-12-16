@@ -1371,8 +1371,8 @@ KU_PLAN.rooms.forEach(r=>{const w=kuRect(r),cx=(w.x0+w.x1)/2,cz=(w.z0+w.z1)/2,W=
 });
 show.kuiroom1=false;
 // 電梯：可在 1F 3D 中直接拖曳，位置存在這台裝置的瀏覽器（localStorage），按「重設電梯位置」回到預設
-const KU_ELEV_KEY='campus3d-kui-elev';
-const KU_ELEV_DEF=kuPw(550,1120); // 下段走廊（樓梯之間）
+const KU_ELEV_KEY='campus3d-kui-elev-v2';
+const KU_ELEV_DEF=[-2.175,-5.7149]; // 所有人共用的預設位置（工程師寫入）
 const kuElev=new THREE.Mesh(new THREE.BoxGeometry(0.14,0.3,0.21),felt(0x9fd3c7));
 kuElev.userData={kuElev:true};
 const kuElevSet=(x,z)=>kuElev.position.set(x,0.2,z); // 底部貼齊 1F 地面（樓板頂約 0.05）
@@ -1394,14 +1394,16 @@ canvas.addEventListener('pointercancel',kuDragEnd,true);
 const kuElevReset=document.getElementById('kuElevReset');
 if(kuElevReset)kuElevReset.onclick=()=>{kuElevSet(...KU_ELEV_DEF);try{localStorage.removeItem(KU_ELEV_KEY);}catch(_){}kuStairReset();};
 // 蕙質樓樓梯圖示（黃色）：可拖曳調整，位置存在這台裝置（與電梯共用「重設」按鈕）
-const KU_STAIR_KEY='campus3d-kui-stairs';
+const KU_STAIR_KEY='campus3d-kui-stairs-v2';
+const KU_STAIR_DEF=[[-3.1226,-3.6504],[-0.0068,0.9391],[0.7688,0.9276]]; // 所有人共用的預設位置（工程師寫入），順序同 kuStairs
 const kuStairMap={};
 facGroup.children.forEach(o=>{if(o.userData&&o.userData.kind==='f'&&o.userData.bid==='kui'&&o.userData.t==='s'){const k=o.position.x.toFixed(4)+','+o.position.z.toFixed(4);(kuStairMap[k]=kuStairMap[k]||[]).push(o);}});
 const kuStairs=Object.values(kuStairMap).map(meshes=>{meshes.forEach(m=>{m.userData.bx=m.position.x;m.userData.bz=m.position.z;});
   return {meshes,icon:meshes.find(m=>m.geometry&&m.geometry.type==='PlaneGeometry')||meshes[0],dx:0,dz:0};});
 function kuStairApply(g,dx,dz){g.dx=dx;g.dz=dz;g.meshes.forEach(m=>{m.position.x=m.userData.bx+dx;m.position.z=m.userData.bz+dz;});}
 function kuStairSave(){try{localStorage.setItem(KU_STAIR_KEY,JSON.stringify(kuStairs.map(g=>[g.dx,g.dz])));}catch(_){}}
-function kuStairReset(){kuStairs.forEach(g=>kuStairApply(g,0,0));try{localStorage.removeItem(KU_STAIR_KEY);}catch(_){}}
+function kuStairReset(){kuStairs.forEach((g,i)=>kuStairApply(g,...(KU_STAIR_DEF[i]||[0,0])));try{localStorage.removeItem(KU_STAIR_KEY);}catch(_){}}
+kuStairs.forEach((g,i)=>kuStairApply(g,...(KU_STAIR_DEF[i]||[0,0])));
 try{const v=JSON.parse(localStorage.getItem(KU_STAIR_KEY)||'null');if(Array.isArray(v)&&v.length===kuStairs.length)v.forEach((d,i)=>{if(Array.isArray(d)&&d.length===2&&d.every(Number.isFinite))kuStairApply(kuStairs[i],d[0],d[1]);});}catch(e){}
 let kuStairDrag=-1;
 const kuStairPlane=new THREE.Plane(new THREE.Vector3(0,1,0),-(bMeta.kui.top+0.1));
