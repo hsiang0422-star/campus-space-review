@@ -405,7 +405,7 @@ body.view-danger header{display:none!important}
         </div>
       <div>
         <h2>蕙質樓樓層</h2>
-        <div class="aseg" id="kseg"><button data-m="ext" aria-pressed="true">外觀</button><button data-m="1" aria-pressed="false">1F 3D</button><button data-m="2" aria-pressed="false">2F 3D</button><button data-ov="floorplans/kui-1f.html" aria-haspopup="dialog" aria-controls="ovLayer">1F 平面圖</button></div>
+        <div class="aseg" id="kseg"><button data-m="ext" aria-pressed="true">外觀</button><button data-m="1" aria-pressed="false">1F 3D</button><button data-m="2" aria-pressed="false">2F 3D</button><button data-m="3" aria-pressed="false">3F 3D</button></div>
         <div class="aseg" style="margin-top:6px"><button id="kuElevReset">重設電梯與樓梯位置</button><button id="kuPosBtn">產生目前位置文字</button></div>
         <textarea id="kuPosOut" rows="3" readonly style="display:none;width:100%;margin-top:6px;font-size:12px"></textarea>
         <div class="aseg" style="margin-top:6px"><button id="kuWallEd" aria-pressed="false">隔間編輯：關</button><button id="kuWallTool">工具：移除／恢復牆</button><button id="kuWallExp">產生隔間文字</button><button id="kuWallRst">重設隔間</button><button id="kuIcTool">圖示工具：拖曳移動</button><button id="kuLblEd" aria-pressed="false">空間文字：固定</button><button id="kuLblExp">產生空間文字位置</button></div>
@@ -1465,14 +1465,39 @@ KU2_PLAN.rooms.forEach(r=>{const w=kuRect2(r),cx=(w.x0+w.x1)/2,cz=(w.z0+w.z1)/2,
   if(r[5]&&t!=='st'&&t!=='hall'){const L=addLabel(r[5],'room',new THREE.Vector3(),'kuiroom2');L.obj=fl;L.dy=0.32;L.kf=1;}
 });
 show.kuiroom2=false;
+// ---- 蕙質樓 3F 3D 模型（依 3F 平面圖；像素座標取自平面圖，比例與 1F 相同）----
+const KU3_Y=0.83; // 3F 樓板高度（暫估，依 1F、2F 的樓層間距）
+const kuPw3=(px,py)=>kuPw(px+17,py+3); // 3F 圖與 1F 圖的對齊偏移（依外牆位置估算）
+const kuRect3=r=>{const[a,b]=kuPw3(r[0],r[1]),[c,d]=kuPw3(r[2],r[3]);return{x0:Math.min(a,c),x1:Math.max(a,c),z0:Math.min(b,d),z1:Math.max(b,d)};};
+const KU3_PLAN={foot:[[48,27,1019,1043],[135,1043,932,1195],[322,1195,708,1305],[243,1195,323,1287]],rooms:[
+  [385,27,684,270,"off",""],
+  [48,27,385,430,"off","302"],[684,27,1019,430,"off","303"],
+  [48,430,206,537,"wc","WC"],[48,537,206,643,"wc","WC"],
+  [857,430,1019,537,"wc","WC"],[857,537,1019,643,"wc","WC"],
+  [479,270,592,537,"wc","WC"],
+  [48,643,385,1043,"off","301"],[684,643,1019,1043,"off",""],
+  [220,1043,385,1195,"st","樓梯"],[684,1043,850,1195,"st","樓梯"],
+  [479,643,592,823,"st","樓梯"],
+  [243,1195,323,1287,"el","電梯"]]};
+const kuInner3=new THREE.Group(); kuInner3.position.y=KU3_Y; kuGroup.add(kuInner3); kuInner3.visible=false;
+KU3_PLAN.foot.forEach(r=>{const w=kuRect3(r),cx=(w.x0+w.x1)/2,cz=(w.z0+w.z1)/2,W=w.x1-w.x0,Dd=w.z1-w.z0;
+  const sl=new THREE.Mesh(new THREE.BoxGeometry(W,0.05,Dd),slabMat);sl.position.set(cx,0.025,cz);kuInner3.add(sl);});
+KU3_PLAN.rooms.forEach(r=>{const w=kuRect3(r),t=r[4],cx=(w.x0+w.x1)/2,cz=(w.z0+w.z1)/2,W=w.x1-w.x0,Dd=w.z1-w.z0;
+  const col=new THREE.Color(KU_RT[t]).lerp(new THREE.Color(0xffffff),0.25).getHex();
+  const fl=new THREE.Mesh(new THREE.BoxGeometry(Math.max(0.03,W-0.01),0.016,Math.max(0.03,Dd-0.01)),felt(col));
+  fl.position.set(cx,0.058,cz);fl.userData={kind:'kuroom',base:col};kuInner3.add(fl);
+  [[w.x0,w.z0,w.x1,w.z0],[w.x0,w.z1,w.x1,w.z1],[w.x0,w.z0,w.x0,w.z1],[w.x1,w.z0,w.x1,w.z1]].forEach(([a,b,c,d])=>{kuAddWall(kuInner3,3,a,b,c,d);});
+  if(r[5]&&t!=='st'&&t!=='hall'){const L=addLabel(r[5],'room',new THREE.Vector3(),'kuiroom3');L.obj=fl;L.dy=0.32;L.kf=1;}
+});
+show.kuiroom3=false;
 // ---- 蕙質樓空間文字：可自行拖曳位置（存在這台裝置，可產生文字給工程師寫入預設）----
 const KU_LBL_KEY='campus3d-kui-lbl-v1';
 const KU_LBL_DEF={"2#6":[0.151,0.6359],"2#5":[-0.1703,0.5959],"2#4":[-0.1638,-0.5478]}; // 所有人共用的文字位置（工程師寫入），格式 {"1#0":[dx,dz],...}
 let kuLblEdit=false, kuLblSt=Object.assign({},KU_LBL_DEF), kuLblDrag=null;
 try{const v=JSON.parse(localStorage.getItem(KU_LBL_KEY)||'null');if(v&&typeof v==='object')kuLblSt=Object.assign({},KU_LBL_DEF,v);}catch(e){}
 const kuLbls=[], kuLblCnt={}, kuLblTmp=new THREE.Vector3();
-labels.forEach(L=>{if(L.group!=='kuiroom1'&&L.group!=='kuiroom2')return;
-  const g=L.group==='kuiroom1'?'1':'2'; const n=(kuLblCnt[g]=(kuLblCnt[g]||0)+1)-1;
+labels.forEach(L=>{if(L.group!=='kuiroom1'&&L.group!=='kuiroom2'&&L.group!=='kuiroom3')return;
+  const g=L.group==='kuiroom1'?'1':(L.group==='kuiroom2'?'2':'3'); const n=(kuLblCnt[g]=(kuLblCnt[g]||0)+1)-1;
   L.lkey=g+'#'+n; kuLbls.push(L); const o=kuLblSt[L.lkey]; if(o)L.off=new THREE.Vector3(o[0],L.dy,o[1]);});
 function kuLblExport(){const out=document.getElementById('kuPosOut');out.style.display='block';out.value='空間文字 '+JSON.stringify(kuLblSt);}
 function kuLblSetEdit(on){kuLblEdit=on;kuLbls.forEach(L=>{if(!L.el)return;L.el.style.pointerEvents=on?'auto':'';L.el.style.cursor=on?'move':'';});}
@@ -1568,10 +1593,10 @@ document.querySelectorAll('#kseg button').forEach(b=>b.addEventListener('click',
 document.getElementById('kuIcTool').onclick=()=>{kuIcTool=(kuIcTool+1)%KU_IC_TOOLS.length;document.getElementById('kuIcTool').textContent='圖示工具：'+KU_IC_TOOLS[kuIcTool][0];};
 function kuSetMode(m){
   kuFloorNow=m; kuWallPt=null;
-  kuShell.visible=(m==='ext'); kuInner.visible=(m==='1'); kuInner2.visible=(m==='2'); show.kuiroom1=(m==='1'); show.kuiroom2=(m==='2');
+  kuShell.visible=(m==='ext'); kuInner.visible=(m==='1'); kuInner2.visible=(m==='2'); kuInner3.visible=(m==='3'); show.kuiroom1=(m==='1'); show.kuiroom2=(m==='2'); show.kuiroom3=(m==='3');
   // 樓梯圖示：1F 3D 時貼在地面，外觀時回到屋頂
   kuStairs.forEach(g=>g.meshes.forEach(o=>{const ic=o.geometry.type==='PlaneGeometry';
-    o.position.y=m==='1'?(ic?0.15:0.05):(ic?bMeta.kui.top+0.1:bMeta.kui.top+0.005);o.visible=(m!=='2');}));
+    o.position.y=m==='1'?(ic?0.15:0.05):(ic?bMeta.kui.top+0.1:bMeta.kui.top+0.005);o.visible=(m==='ext'||m==='1');}));
   scene.traverse(o=>{if(o.userData&&o.userData.kind==='b'&&o.userData.id==='kui'&&!o.userData.ku)o.visible=false;});
   document.querySelectorAll('#kseg button[data-m]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));
   if(m==='ext')return;
