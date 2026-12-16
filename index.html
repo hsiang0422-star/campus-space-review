@@ -1538,6 +1538,9 @@ canvas.addEventListener('pointerup',e=>{
   const p=kuIcPlanePt(e,KU2_Y+0.05);if(!p)return;
   kuIcMake(t,Math.round(p.x*1000)/1000,Math.round(p.z*1000)/1000);kuIcSave();kuWallStatus('已新增'+(t==='e'?'電梯':'樓梯'));
 },true);
+// 顯示 2F 圖示座標（方便核對）
+function kuIcReport(){if(kuInner2.visible)document.getElementById('kuWallMsg').textContent='2F 圖示：'+kuIcs.map(o=>o.type+'['+o.group.position.x.toFixed(3)+','+o.group.position.z.toFixed(3)+']').join(' ');}
+document.querySelectorAll('#kseg button').forEach(b=>b.addEventListener('click',()=>setTimeout(kuIcReport,80)));
 document.getElementById('kuIcTool').onclick=()=>{kuIcTool=(kuIcTool+1)%KU_IC_TOOLS.length;document.getElementById('kuIcTool').textContent='圖示工具：'+KU_IC_TOOLS[kuIcTool][0];};
 function kuSetMode(m){
   kuFloorNow=m; kuWallPt=null;
