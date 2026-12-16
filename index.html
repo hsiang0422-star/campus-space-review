@@ -1467,7 +1467,7 @@ KU2_PLAN.rooms.forEach(r=>{const w=kuRect2(r),cx=(w.x0+w.x1)/2,cz=(w.z0+w.z1)/2,
 show.kuiroom2=false;
 // ---- 蕙質樓空間文字：可自行拖曳位置（存在這台裝置，可產生文字給工程師寫入預設）----
 const KU_LBL_KEY='campus3d-kui-lbl-v1';
-const KU_LBL_DEF={}; // 所有人共用的文字位置（工程師寫入），格式 {"1#0":[dx,dz],...}
+const KU_LBL_DEF={"2#6":[0.151,0.6359],"2#5":[-0.1703,0.5959],"2#4":[-0.1638,-0.5478]}; // 所有人共用的文字位置（工程師寫入），格式 {"1#0":[dx,dz],...}
 let kuLblEdit=false, kuLblSt=Object.assign({},KU_LBL_DEF), kuLblDrag=null;
 try{const v=JSON.parse(localStorage.getItem(KU_LBL_KEY)||'null');if(v&&typeof v==='object')kuLblSt=Object.assign({},KU_LBL_DEF,v);}catch(e){}
 const kuLbls=[], kuLblCnt={}, kuLblTmp=new THREE.Vector3();
