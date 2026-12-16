@@ -259,6 +259,7 @@ body.acc-editing #c{cursor:move}
 #dvpad button{width:64px}
 #dpad .gap{visibility:hidden}
 #dkeys{left:50%;bottom:12px;transform:translateX(-50%);color:var(--muted);font-size:.74rem;white-space:nowrap;background:var(--panel);padding:4px 12px;border-radius:999px;opacity:.92}
+#quizGameDrop,#bQuiz,#bPts,#bDrone,#dpanel,#plist,#qpanel{display:none!important}
 body.drone-on #panel,body.drone-on #apanel,body.drone-on #qpanel,body.drone-on #blist{display:none!important}
 @media (max-width:700px){#dkeys{display:none}#dhud{min-width:0;right:12px}}
 /* 瀏覽人數：固定在最右下角；無人機飛行時隱藏，避免與操控鍵重疊 */
@@ -2848,7 +2849,7 @@ function loop(now){
 }
 requestAnimationFrame(loop);
 /* 危險角落專用頁：?view=danger 只顯示危險角落與清單 */
-if(new URLSearchParams(location.search).get('view')==='danger'){document.body.classList.add('view-danger');if(!show.pts)bPts.click();plist.hidden=false;}
+/* 危險角落功能已移除（?view=danger 不再開啟） */
 /* 無障礙地圖：?view=acc（accessibility.html 會轉到這裡）＝主地圖＋自動開啟「無障礙設施」圖層、清單與圖例，其餘設定完全相同 */
 setIconScale(iconUserScale); // 顯示這台裝置記住的圖示大小
 if(new URLSearchParams(location.search).get('view')==='acc'){if(acclist.hidden)bAcc.click();document.title='臺南特教無障礙 3D 地圖';}
