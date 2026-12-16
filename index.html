@@ -405,7 +405,7 @@ body.view-danger header{display:none!important}
         </div>
       <div>
         <h2>蕙質樓樓層</h2>
-        <div class="aseg" id="kseg"><button data-m="ext" aria-pressed="true">外觀</button><button data-m="1" aria-pressed="false">1F 3D</button><button data-ov="floorplans/kui-1f.html" aria-haspopup="dialog" aria-controls="ovLayer">1F 平面圖</button></div>
+        <div class="aseg" id="kseg"><button data-m="ext" aria-pressed="true">外觀</button><button data-m="1" aria-pressed="false">1F 3D</button><button data-m="2" aria-pressed="false">2F 3D</button><button data-ov="floorplans/kui-1f.html" aria-haspopup="dialog" aria-controls="ovLayer">1F 平面圖</button></div>
         <div class="aseg" style="margin-top:6px"><button id="kuElevReset">重設電梯與樓梯位置</button><button id="kuPosBtn">產生目前位置文字</button></div>
         <textarea id="kuPosOut" rows="3" readonly style="display:none;width:100%;margin-top:6px;font-size:12px"></textarea>
         </div>
@@ -1434,11 +1434,37 @@ canvas.addEventListener('pointermove',e=>{if(kuWcDrag<0)return;const p=new THREE
 const kuWcEnd=e=>{if(kuWcDrag<0)return;kuWcDrag=-1;controls.enabled=true;e.stopImmediatePropagation();try{localStorage.setItem(KU_WC_KEY,JSON.stringify(kuWcs.map(w=>[w.group.position.x,w.group.position.z])));}catch(_){}};
 canvas.addEventListener('pointerup',kuWcEnd,true);
 canvas.addEventListener('pointercancel',kuWcEnd,true);
+// 蕙質樓 2F 3D 模型（依 2F 平面圖，與 1F 同比例；2F 圖的像素座標對齊到 1F 的座標系）
+const KU2_Y=KU_H/2; // 2F 樓板高度（兩層樓高平均分）
+const kuPw2=(px,py)=>kuPw(px+13,py-14); // 2F 圖與 1F 圖的對齊偏移
+const kuRect2=r=>{const[a,b]=kuPw2(r[0],r[1]),[c,d]=kuPw2(r[2],r[3]);return{x0:Math.min(a,c),x1:Math.max(a,c),z0:Math.min(b,d),z1:Math.max(b,d)};};
+const KU2_PLAN={foot:[[52,44,1023,1060],[139,1060,937,1210],[288,1210,712,1320]],rooms:[
+  [52,44,389,445,"off",""],[389,44,688,1060,"hall",""],[688,44,1023,445,"off",""],
+  [52,445,210,552,"wc","WC"],[52,552,210,659,"wc","WC"],[864,445,1023,552,"wc","WC"],[864,552,1023,659,"wc","WC"],
+  [483,287,596,552,"wc","WC"],
+  [210,445,389,552,"off","203"],[210,552,389,659,"off","202"],[688,552,864,659,"off","縫紉教室"],
+  [688,659,1023,1060,"off",""],[52,659,389,1060,"off",""],
+  [223,1060,389,1210,"st","樓梯"],[688,1060,855,1210,"st","樓梯"],
+  [483,658,596,786,"el","電梯"]]};
+const kuInner2=new THREE.Group(); kuInner2.position.y=KU2_Y; kuGroup.add(kuInner2); kuInner2.visible=false;
+KU2_PLAN.foot.forEach(r=>{const w=kuRect2(r),cx=(w.x0+w.x1)/2,cz=(w.z0+w.z1)/2,W=w.x1-w.x0,Dd=w.z1-w.z0;
+  const sl=new THREE.Mesh(new THREE.BoxGeometry(W,0.05,Dd),slabMat);sl.position.set(cx,0.025,cz);kuInner2.add(sl);});
+KU2_PLAN.rooms.forEach(r=>{const w=kuRect2(r),cx=(w.x0+w.x1)/2,cz=(w.z0+w.z1)/2,W=w.x1-w.x0,Dd=w.z1-w.z0,t=r[4];
+  const col=KU_RT[t]||0xd9d4c8;
+  const fl=new THREE.Mesh(new THREE.BoxGeometry(Math.max(0.03,W-0.01),0.016,Math.max(0.03,Dd-0.01)),felt(col));
+  fl.position.set(cx,0.058,cz);fl.userData={kind:'kuroom',base:col};kuInner2.add(fl);
+  [[w.x0,w.z0,w.x1,w.z0],[w.x0,w.z1,w.x1,w.z1],[w.x0,w.z0,w.x0,w.z1],[w.x1,w.z0,w.x1,w.z1]].forEach(([a,b,c,d])=>{
+    const horiz=(b===d),L=horiz?Math.abs(c-a):Math.abs(d-b);
+    const wm=new THREE.Mesh(new THREE.BoxGeometry(horiz?L:KU_WT,KU_WH,horiz?KU_WT:L),shellMat);
+    wm.position.set((a+c)/2,0.05+KU_WH/2,(b+d)/2);kuInner2.add(wm);});
+  if(r[5]&&t!=='st'&&t!=='hall'){const L=addLabel(r[5],'room',new THREE.Vector3(),'kuiroom2');L.obj=fl;L.dy=0.32;}
+});
+show.kuiroom2=false;
 function kuSetMode(m){
-  kuShell.visible=(m==='ext'); kuInner.visible=(m!=='ext'); show.kuiroom1=(m==='1');
+  kuShell.visible=(m==='ext'); kuInner.visible=(m==='1'); kuInner2.visible=(m==='2'); show.kuiroom1=(m==='1'); show.kuiroom2=(m==='2');
   // 樓梯圖示：1F 3D 時貼在地面，外觀時回到屋頂
   kuStairs.forEach(g=>g.meshes.forEach(o=>{const ic=o.geometry.type==='PlaneGeometry';
-    o.position.y=m==='1'?(ic?0.15:0.05):(ic?bMeta.kui.top+0.1:bMeta.kui.top+0.005);}));
+    o.position.y=m==='1'?(ic?0.15:0.05):(ic?bMeta.kui.top+0.1:bMeta.kui.top+0.005);o.visible=(m!=='2');}));
   scene.traverse(o=>{if(o.userData&&o.userData.kind==='b'&&o.userData.id==='kui'&&!o.userData.ku)o.visible=false;});
   document.querySelectorAll('#kseg button[data-m]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));
   if(m==='ext')return;
