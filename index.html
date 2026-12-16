@@ -1505,10 +1505,10 @@ canvas.addEventListener('pointerup',e=>{
 document.getElementById('kuWallEd').onclick=()=>{kuWallEdit=!kuWallEdit;kuWallPt=null;const b=document.getElementById('kuWallEd');b.setAttribute('aria-pressed',kuWallEdit);b.textContent='隔間編輯：'+(kuWallEdit?'開':'關');kuWallStatus(kuWallEdit?'點 1F 或 2F 3D 中的牆可移除／恢復；切換工具可新增隔間':'');};
 document.getElementById('kuWallTool').onclick=()=>{kuWallTool=kuWallTool==='remove'?'add':'remove';kuWallPt=null;document.getElementById('kuWallTool').textContent='工具：'+(kuWallTool==='remove'?'移除／恢復牆':'新增隔間');};
 document.getElementById('kuWallExp').onclick=()=>{const out=document.getElementById('kuPosOut');out.style.display='block';out.value='隔間 '+JSON.stringify({removed:[...kuWallSt.removed],added:kuWallSt.added,icons:kuIcs.map(o=>[o.type,+o.group.position.x.toFixed(4),+o.group.position.z.toFixed(4)])});out.select();};
-document.getElementById('kuWallRst').onclick=()=>{try{localStorage.removeItem(KU_WALL_KEY);localStorage.removeItem('campus3d-kui-icons2-v3');}catch(_){}location.reload();};
+document.getElementById('kuWallRst').onclick=()=>{try{localStorage.removeItem(KU_WALL_KEY);localStorage.removeItem('campus3d-kui-icons2-v4');}catch(_){}location.reload();};
 // ---- 2F 樓梯／電梯圖示（可拖曳、新增、刪除，位置存在這台裝置）----
-const KU2_ICON_KEY='campus3d-kui-icons2-v3';
-const KU2_ICON_DEF=[['e',-3.0868,-2.8632],['s',-2.76,-2.78],['s',-1.425,-3.5791],['s',-0.0166,0.9536],['s',0.772,0.9339]]; // 所有人共用的預設位置（工程師寫入）
+const KU2_ICON_KEY='campus3d-kui-icons2-v4';
+const KU2_ICON_DEF=[['e',-3.0868,-2.8632],['s',-1.425,-3.5791],['s',-0.0166,0.9536],['s',0.772,0.9339]]; // 所有人共用的預設位置（工程師寫入）
 const KU_IC_TOOLS=[['拖曳移動',null],['新增樓梯','s'],['新增電梯','e'],['刪除圖示','del']];
 const kuIcs=[]; let kuIcTool=0, kuIcDrag=null, kuIcDown=null;
 function kuIcMake(t,x,z){const g=new THREE.Group();
