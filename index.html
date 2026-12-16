@@ -1351,8 +1351,7 @@ const KU_PLAN={foot:[[65,30,1035,1047],[150,1047,950,1200],[376,1200,658,1310]],
   [65,648,400,1047,"off","101"],[700,648,1035,1047,"util","體育器材室"],
   [400,288,700,1047,"hall","（未標示）"],[400,1047,700,1200,"hall","（未標示）"],
   [495,288,608,540,"st","樓梯"],[235,1047,400,1200,"st","樓梯"],[700,1047,865,1200,"st","樓梯"],
-  [150,1047,235,1200,"st","樓梯"],[865,1047,950,1200,"st","樓梯"],
-  [730,1200,853,1272,"util","滑台"]]};
+  [150,1047,235,1200,"st","樓梯"],[865,1047,950,1200,"st","樓梯"]]};
 const kuGroup=new THREE.Group(); scene.add(kuGroup);
 const kuShell=new THREE.Group(), kuInner=new THREE.Group(); kuGroup.add(kuShell); kuGroup.add(kuInner);
 KU_PLAN.foot.forEach(r=>{const w=kuRect(r),cx=(w.x0+w.x1)/2,cz=(w.z0+w.z1)/2,W=w.x1-w.x0,Dd=w.z1-w.z0;
@@ -1372,7 +1371,7 @@ KU_PLAN.rooms.forEach(r=>{const w=kuRect(r),cx=(w.x0+w.x1)/2,cz=(w.z0+w.z1)/2,W=
 show.kuiroom1=false;
 // 電梯：可在 1F 3D 中直接拖曳，位置存在這台裝置的瀏覽器（localStorage），按「重設電梯位置」回到預設
 const KU_ELEV_KEY='campus3d-kui-elev-v3';
-const KU_ELEV_DEF=[-2.175,-2.7851]; // 預設位置（旋轉後重新設定）
+const KU_ELEV_DEF=[-3.0868,-2.8632]; // 所有人共用的預設位置（工程師寫入）
 const kuElev=new THREE.Mesh(new THREE.BoxGeometry(0.14,0.3,0.21),felt(0x9fd3c7));
 kuElev.userData={kuElev:true};
 // 電梯圖示（平放在電梯盒頂面，隨電梯一起拖曳）
@@ -1398,7 +1397,7 @@ const kuElevReset=document.getElementById('kuElevReset');
 if(kuElevReset)kuElevReset.onclick=()=>{kuElevSet(...KU_ELEV_DEF);try{localStorage.removeItem(KU_ELEV_KEY);localStorage.removeItem(KU_WC_KEY);}catch(_){}kuStairReset();kuWcs.forEach(w=>kuWcSet(w,...w.def));};
 // 蕙質樓樓梯圖示（黃色）：可拖曳調整，位置存在這台裝置（與電梯共用「重設」按鈕）
 const KU_STAIR_KEY='campus3d-kui-stairs-v3';
-const KU_STAIR_DEF=[]; // 所有人共用的預設位置（工程師寫入），順序同 kuStairs
+const KU_STAIR_DEF=[[-1.425,-3.5791],[-0.0166,0.9536],[0.772,0.9339]]; // 所有人共用的預設位置（工程師寫入），順序同 kuStairs
 const kuStairMap={};
 facGroup.children.forEach(o=>{if(o.userData&&o.userData.kind==='f'&&o.userData.bid==='kui'&&o.userData.t==='s'){const k=o.position.x.toFixed(4)+','+o.position.z.toFixed(4);(kuStairMap[k]=kuStairMap[k]||[]).push(o);}});
 const kuStairs=Object.values(kuStairMap).map(meshes=>{meshes.forEach(m=>{m.userData.bx=m.position.x;m.userData.bz=m.position.z;});
@@ -1419,7 +1418,7 @@ canvas.addEventListener('pointerup',kuStairEnd,true);
 canvas.addEventListener('pointercancel',kuStairEnd,true);
 // 蕙質樓廁所圖示（與樓梯相同：1F 3D 中可拖曳，位置存在這台裝置；「產生目前位置文字」可匯出）
 const KU_WC_KEY='campus3d-kui-wc-v3';
-const KU_WC_DEF=[]; // 所有人共用的預設位置（工程師寫入），順序同 KU_WC_ROOMS
+const KU_WC_DEF=[[-3.2017,-4.3826],[-3.2017,-4.1136],[-1.1483,-4.3826],[-1.1483,-4.1136]]; // 所有人共用的預設位置（工程師寫入），順序同 KU_WC_ROOMS
 const KU_WC_ROOMS=[[65,435,222,540],[65,540,222,648],[878,435,1035,540],[878,540,1035,648]];
 const kuWcs=KU_WC_ROOMS.map((r,i)=>{const[a,b]=kuPw((r[0]+r[2])/2,(r[1]+r[3])/2);const g=new THREE.Group();
   const blk=new THREE.Mesh(new THREE.BoxGeometry(0.2,0.09,0.2),felt(0x5fb3e6));blk.position.y=0.095;g.add(blk);
