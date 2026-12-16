@@ -650,7 +650,7 @@ BUILDINGS.forEach(b=>{
     m.castShadow=!isFlat;m.receiveShadow=true;m.userData={kind:'b',id:b.id,base:col||b.color};grp.add(m);pickables.push(m);
     top=Math.max(top,h);
     const fl=Math.round(h/FH);
-    if(fl>=1 && h>0.45 && b.id!=='corridor' && b.id!=='admin'){
+    if(fl>=1 && h>0.45 && b.id!=='corridor' && b.id!=='admin' && b.id!=='kui'){ // 蕙質樓不再放原模型的藍色窗戶（已由 1F 3D 模型取代）
       const[a,bz]=P(x0,z0),[c,d]=P(x1,z1);
       for(let f=0;f<fl;f++){const y=(f+0.55)*(h/fl);
         for(let x=a+0.35;x<c-0.2;x+=0.5){winPos.push([x,y,d+0.005,0]);winPos.push([x,y,bz-0.005,0]);}
@@ -1422,7 +1422,6 @@ function kuSetMode(m){
 }
 document.querySelectorAll('#kseg button[data-m]').forEach(b=>b.addEventListener('click',()=>kuSetMode(b.dataset.m)));
 kuSetMode('ext');
-window.__kuDbg={scene};
 
 // east side facade (from the side photo): brick floor bands, glazed upper floors, ground arcade columns, AC units, brick planter wall
 (function(){
