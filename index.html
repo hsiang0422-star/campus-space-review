@@ -1661,7 +1661,7 @@ document.getElementById('kuWallRst').onclick=()=>{try{localStorage.removeItem(KU
  function bwIcSetTool(i){if(bwCur==='kui')kuIcTool=i;else bwIcTool=i;bwIcRender();}
  function bwIcRender(){const box=document.getElementById('icTools');if(!box)return;const list=bwIcTools(),cur=bwCur==='kui'?kuIcTool:bwIcTool;
    box.innerHTML='';list.forEach((t,i)=>{const b=document.createElement('button');b.textContent=t[0];b.setAttribute('aria-pressed',String(i===cur));b.onclick=()=>bwIcSetTool(i);box.appendChild(b);});}
- bwIcRender();
+ setTimeout(bwIcRender,0);
  Object.assign(window,{bwIcSetTool});Object.assign(window,{bwIcToggle,bwIcReset,bwIcExport,bwLblToggle,bwLblExport});}
 // ---- 2F 樓梯／電梯圖示（可拖曳、新增、刪除，位置存在這台裝置）----
 const KU2_ICON_KEY='campus3d-kui-icons2-v7';
