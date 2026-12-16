@@ -1934,6 +1934,9 @@ function select(id){
   if(id==='teach')setPanel(true);   // floor controls live in the info panel
   else if(mode!=='ext'){if(selRoom){selRoom.material=felt(selRoom.userData.base);selRoom=null;}setMode('ext');}   // leaving the teaching building restores its exterior
   admSelect(id);
+  // 點蕙質樓：自動開啟 1F 3D 並打開樓層清單；點其他建築時恢復蕙質樓外觀
+  if(id==='kui'){setPanel(true);kuSetMode('1');}
+  else if(kuInner.visible)kuSetMode('ext');
   const counts={};FAC.filter(f=>f[3]===id).forEach(f=>counts[f[0]]=(counts[f[0]]||0)+1);
   const facs=Object.entries(counts).map(([t,n])=>`<span>${FACNAME[t]} × ${n}</span>`).join('');
   const near=POINTS.filter(([n,x,z])=>{const[a,bz]=P(x,z);return Math.hypot(a-b.center.x,bz-b.center.z)<2.6;}).map(p=>p[0]);
