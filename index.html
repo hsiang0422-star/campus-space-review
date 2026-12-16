@@ -3034,6 +3034,10 @@ function accShow(u){const el=document.getElementById('accsel');el.hidden=false;e
 document.getElementById('bReset').onclick=()=>flyTo(HOME.pos.clone(),HOME.target.clone());
 /* 俯視：以北方（+X）為畫面上方；相機略偏東西方向，避免正上方時方向不定 */
 document.getElementById('bTop').onclick=()=>{const tg=new THREE.Vector3(0.5,0,0.8);flyTo(new THREE.Vector3(tg.x+30*Math.sin(0.02),30*Math.cos(0.02),tg.z),tg);};
+/* 點樓層清單的大樓標題：直接俯視該大樓 */
+[['教學大樓樓層','teach'],['行政大樓樓層','admin'],['蕙質樓樓層','kui']].forEach(([txt,id])=>{document.querySelectorAll('.pbody h2').forEach(h=>{if(h.textContent.trim()!==txt)return;h.style.cursor='pointer';h.title='俯視'+txt.replace('樓層','');h.addEventListener('click',()=>{const c=bMeta[id].center.clone();c.y=0;flyTo(new THREE.Vector3(c.x+22*Math.sin(0.02),22*Math.cos(0.02),c.z),c,reduce?1:900);});});});
+/* 點樓層清單的大樓標題：直接俯視該大樓 */
+[['教學大樓樓層','teach'],['行政大樓樓層','admin'],['蕙質樓樓層','kui']].forEach(([txt,id])=>{document.querySelectorAll('.pbody h2').forEach(h=>{if(h.textContent.trim()!==txt)return;h.style.cursor='pointer';h.title='俯視'+txt.replace('樓層','');h.addEventListener('click',()=>{const c=bMeta[id].center.clone();c.y=0;flyTo(new THREE.Vector3(c.x+22*Math.sin(0.02),22*Math.cos(0.02),c.z),c,reduce?1:900);});});});
 /* 指北針固定在瀏覽人數旁；方向仍會依相機視角同步更新 */
 function placeCompass(){const compassEl=document.querySelector('.compass'),countEl=document.getElementById('vcount');if(!compassEl||!countEl)return;
   const r=countEl.getBoundingClientRect();compassEl.style.display=getComputedStyle(countEl).display==='none'?'none':'';
