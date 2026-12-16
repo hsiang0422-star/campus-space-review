@@ -1372,15 +1372,15 @@ KU_PLAN.rooms.forEach(r=>{const w=kuRect(r),cx=(w.x0+w.x1)/2,cz=(w.z0+w.z1)/2,W=
 show.kuiroom1=false;
 // 電梯：可在 1F 3D 中直接拖曳，位置存在這台裝置的瀏覽器（localStorage），按「重設電梯位置」回到預設
 const KU_ELEV_KEY='campus3d-kui-elev';
-const KU_ELEV_DEF=kuPw(348,1241);
+const KU_ELEV_DEF=kuPw(550,1120); // 下段走廊（樓梯之間）
 const kuElev=new THREE.Mesh(new THREE.BoxGeometry(0.14,0.3,0.21),felt(0x9fd3c7));
 kuElev.userData={kuElev:true};
-const kuElevSet=(x,z)=>kuElev.position.set(x,0.15,z);
+const kuElevSet=(x,z)=>kuElev.position.set(x,0.2,z); // 底部貼齊 1F 地面（樓板頂約 0.05）
 const kuElevLoad=()=>{try{const v=JSON.parse(localStorage.getItem(KU_ELEV_KEY)||'null');if(Array.isArray(v)&&v.length===2&&v.every(Number.isFinite))return v;}catch(e){}return KU_ELEV_DEF;};
 kuElevSet(...kuElevLoad());
 kuInner.add(kuElev);
 {const L=addLabel('電梯','room',new THREE.Vector3(),'kuiroom1');L.obj=kuElev;L.dy=0.32;}
-const kuRay=new THREE.Raycaster(), kuNdc=new THREE.Vector2(), kuGround=new THREE.Plane(new THREE.Vector3(0,1,0),-0.15);
+const kuRay=new THREE.Raycaster(), kuNdc=new THREE.Vector2(), kuGround=new THREE.Plane(new THREE.Vector3(0,1,0),-0.2);
 let kuDrag=false;
 const kuSetRay=e=>{const r=canvas.getBoundingClientRect();kuNdc.set(((e.clientX-r.left)/r.width)*2-1,-((e.clientY-r.top)/r.height)*2+1);kuRay.setFromCamera(kuNdc,camera);return kuRay;};
 canvas.addEventListener('pointerdown',e=>{if(!kuInner.visible)return;if(!kuSetRay(e).intersectObject(kuElev,false).length)return;
@@ -1408,12 +1408,15 @@ const kuStairPlane=new THREE.Plane(new THREE.Vector3(0,1,0),-(bMeta.kui.top+0.1)
 const kuStairPick=e=>{const hits=kuSetRay(e).intersectObjects(kuStairs.flatMap(g=>g.meshes),false);if(!hits.length)return -1;return kuStairs.findIndex(g=>g.meshes.includes(hits[0].object));};
 canvas.addEventListener('pointerdown',e=>{if(kuDrag)return;const i=kuStairPick(e);if(i<0)return;kuStairDrag=i;controls.enabled=false;e.stopImmediatePropagation();e.preventDefault();try{canvas.setPointerCapture(e.pointerId);}catch(_){}},true);
 canvas.addEventListener('pointermove',e=>{if(kuStairDrag<0)return;const p=new THREE.Vector3();const g=kuStairs[kuStairDrag];
-  if(kuSetRay(e).ray.intersectPlane(kuStairPlane,p))kuStairApply(g,p.x-g.icon.userData.bx,p.z-g.icon.userData.bz);e.stopImmediatePropagation();},true);
+  if(kuSetRay(e).ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0,1,0),-g.icon.position.y),p))kuStairApply(g,p.x-g.icon.userData.bx,p.z-g.icon.userData.bz);e.stopImmediatePropagation();},true);
 const kuStairEnd=e=>{if(kuStairDrag<0)return;kuStairDrag=-1;controls.enabled=true;e.stopImmediatePropagation();kuStairSave();};
 canvas.addEventListener('pointerup',kuStairEnd,true);
 canvas.addEventListener('pointercancel',kuStairEnd,true);
 function kuSetMode(m){
   kuShell.visible=(m==='ext'); kuInner.visible=(m!=='ext'); show.kuiroom1=(m==='1');
+  // 樓梯圖示：1F 3D 時貼在地面，外觀時回到屋頂
+  kuStairs.forEach(g=>g.meshes.forEach(o=>{const ic=o.geometry.type==='PlaneGeometry';
+    o.position.y=m==='1'?(ic?0.15:0.05):(ic?bMeta.kui.top+0.1:bMeta.kui.top+0.005);}));
   scene.traverse(o=>{if(o.userData&&o.userData.kind==='b'&&o.userData.id==='kui'&&!o.userData.ku)o.visible=false;});
   document.querySelectorAll('#kseg button[data-m]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));
   if(m==='ext')return;
