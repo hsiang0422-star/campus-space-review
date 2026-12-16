@@ -1375,6 +1375,9 @@ const KU_ELEV_KEY='campus3d-kui-elev-v2';
 const KU_ELEV_DEF=[-2.175,-5.7149]; // 所有人共用的預設位置（工程師寫入）
 const kuElev=new THREE.Mesh(new THREE.BoxGeometry(0.14,0.3,0.21),felt(0x9fd3c7));
 kuElev.userData={kuElev:true};
+// 電梯圖示（平放在電梯盒頂面，隨電梯一起拖曳）
+const kuElevIcon=new THREE.Mesh(new THREE.PlaneGeometry(0.24,0.24),iconMat('e'));
+kuElevIcon.rotation.x=-Math.PI/2;kuElevIcon.position.y=0.16;kuElev.add(kuElevIcon);
 const kuElevSet=(x,z)=>kuElev.position.set(x,0.2,z); // 底部貼齊 1F 地面（樓板頂約 0.05）
 const kuElevLoad=()=>{try{const v=JSON.parse(localStorage.getItem(KU_ELEV_KEY)||'null');if(Array.isArray(v)&&v.length===2&&v.every(Number.isFinite))return v;}catch(e){}return KU_ELEV_DEF;};
 kuElevSet(...kuElevLoad());
