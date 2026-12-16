@@ -1351,7 +1351,7 @@ const KU_PLAN={foot:[[65,30,1035,1047],[150,1047,950,1200]],rooms:[
   [65,648,400,1047,"off","101"],[700,648,1035,1047,"util","體育器材室"],
   [400,288,700,1047,"hall","（未標示）"],[400,1047,700,1200,"hall","（未標示）"],
   [495,288,608,540,"st","樓梯"],[235,1047,400,1200,"st","樓梯"],[700,1047,865,1200,"st","樓梯"],
-  [150,1047,235,1200,"st","樓梯"],[865,1047,950,1200,"st","樓梯"]]};
+  [865,1047,950,1200,"st","樓梯"]]};
 const kuGroup=new THREE.Group(); scene.add(kuGroup);
 const kuShell=new THREE.Group(), kuInner=new THREE.Group(); kuGroup.add(kuShell); kuGroup.add(kuInner);
 KU_PLAN.foot.forEach(r=>{const w=kuRect(r),cx=(w.x0+w.x1)/2,cz=(w.z0+w.z1)/2,W=w.x1-w.x0,Dd=w.z1-w.z0;
