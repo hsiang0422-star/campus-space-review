@@ -1766,7 +1766,7 @@ document.getElementById('kuPosBtn').onclick=()=>{if(bwCur!=='kui'){window.bwIcEx
 show.admroom1=show.admroom2=show.admroom3=false;
 /* ---- 各樓層設施編輯（參考危險角落的編輯模式）：列出本樓層設施、選取、新增、刪除（隱藏）、還原、拖曳、產生文字 ---- */
 const FC={sel:null,view:[],sig:'',ring:null,ringGeo:new THREE.RingGeometry(0.17,0.24,28),ringMat:new THREE.MeshBasicMaterial({color:0xe8352a,side:THREE.DoubleSide,transparent:true,opacity:0.95,depthWrite:false})};
-const FC_TYPES={teach:['e','s','d','m','f','g'],admin:['e','s'],kui:['e','s']};
+const FC_TYPES={teach:['e','s','d','m','f','g'],admin:['e','s','d','m','f','g'],kui:['e','s']};
 const FC_NAME={kui:'蕙質樓',teach:'教學大樓',admin:'行政大樓'};
 function fcAll(b){return b==='kui'?kuIcs:BW[b].icons;}
 function fcFloor(){if(bwCur==='kui'){return /^[123]$/.test(kuFloorNow)?+kuFloorNow:null;}return bwFloorNow();}
@@ -1788,6 +1788,7 @@ function fcRender(){
   box.innerHTML=FC.view.length?FC.view.map((o,i)=>{const n=FC.view.slice(0,i+1).filter(x=>x.t===o.t).length;const name=(f?'':o.f+'F ')+(BW_ICN[o.t]||o.t)+' '+n;return '<button class="fcchip'+(o.hid?' off':'')+(FC.sel===o?' sel':'')+'" data-i="'+i+'" aria-pressed="'+(FC.sel===o)+'">'+name+'</button>';}).join(''):'<span class="fcnone">（此樓層目前沒有設施）</span>';
   const del=document.getElementById('fcDel');if(del)del.disabled=!FC.sel||!!FC.sel.hid;
   FC.sig=b+'|'+f;
+  document.querySelectorAll('#bwSel button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.b===b)));
 }
 function fcInit(){
   const chips=document.getElementById('fcChips');if(!chips)return;
